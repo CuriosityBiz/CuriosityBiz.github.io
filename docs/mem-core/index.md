@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 1
 title: mem-core
 ---
 
@@ -26,20 +26,19 @@ you no longer know — as the frontier worth building.
 
 ## Design in brief
 
-Everything below is the measured design (`docs/design.md` in the mem-core
-repo), not a wishlist:
+Everything below is the measured design ([full design doc](https://github.com/CuriosityBiz/mem-core/blob/c427bc54dfca270a0b4a8b2d3aaadaf2a02550ad/docs/design.md)), not a wishlist:
 
 - **Verbatim first.** No LLM is involved when a memory is written. The write
   path — the *Storer* (the "loom") — chunks verbatim, assigns a topic, embeds,
   and appends. Nothing is summarized away.
 - **SQLite is canonical.** One SQLite file (WAL mode) holds the canonical
-  memories, topics, and strands. Stored embeddings live only in a derived
-  Lance table — **single-copy embeddings** (plan 2026-12-19 §10).
+  memories, topics, and strands. Stored embeddings live only in a derived Lance
+  table — **single-copy embeddings** (they regenerate from text, never copy).
 - **Hybrid retrieval.** Vector kNN plus lexical BM25, fused with **RRF**
   (constant 61, the literature default, used as-is). Ranks, not scores — the
   legs' scales never need calibration. Default engines are sqlite-vec + FTS5;
   LanceDB native kNN + full-text over the same Lance table is an equal, opt-in
-  backend (owner decision 2026-12-20).
+  backend.
 - **Flat corpus + topic taxonomy.** Every memory has a topic (product word:
   *spool*), with optional category/sub-category — organization, not routing.
   Memories are linked with typed **strands**: `near`, `caused`, `supersedes`.
@@ -48,10 +47,9 @@ repo), not a wishlist:
 - **Local by default.** No cloud calls are required; your data stays on your
   machine.
 - **Exportable anywhere.** The `Exchange` port snapshots memories as canonical
-  NDJSON envelopes — to a file, a **git remote**, or S3 — so memories can live
-  wherever you keep things. Vectors never travel in the envelope: an export
-  with `with_vectors=True` refuses with a typed `ExchangeError` (a fresh
-  install re-embeds).
+  NDJSON envelopes so memories can outlive machines and formats. Vectors never
+  travel in the envelope: an export with `with_vectors=True` refuses with a
+  typed `ExchangeError` (a fresh install re-embeds).
 
 ### Why hybrid, and why nothing fancier
 
@@ -79,9 +77,9 @@ Write path and read path, in one picture:
 
 ```text
 WRITE   conversation ──> Storer ("the loom")
-                          chunk verbatim → assign topic → embed → append
-                          SQLite: canonical text + metadata (WAL)
-                          Lance:  single-copy vectors (derived table)
+                        chunk verbatim → assign topic → embed → append
+                        SQLite: canonical text + metadata (WAL)
+                        Lance:  single-copy vectors (derived table)
 
 RECALL  query ──┬──> vector kNN leg ──┐
                 │   (sqlite-vec default, Lance opt-in)
@@ -95,17 +93,28 @@ costs one ABC).
 
 The implementation is a Python reference library (`src/mem_core/`: storer,
 recall, fusion, storage, wiring — no UI or transport dependencies) with a thin
-CLI (`mem-core save | recall | status | export`) used by hooks. The design is
-ports-and-adapters throughout, so a planned Rust port would be a mechanical
-translation of interfaces, not a redesign.
+CLI (`mem-core ingest | recall | status | re-embed` — export/import
+are scaffolded, pending their core segment) used by hooks. The design is ports-and-adapters throughout, so a planned Rust port
+would be a mechanical translation of interfaces, not a redesign.
+
+## The docs
+
+- [Design](/docs/mem-core/design) — the design story, with diagrams: storage
+  split, retrieval flow, migrations, the eval-gated culture.
+- [Dev philosophy](/docs/mem-core/dev-philosophy) — measure then decide,
+  honest limits, ports-first, single-copy doctrine.
+- [Architecture](/docs/mem-core/architecture/vector-store) — the vector
+  store, indexing, embedding providers, and models, subsystem by subsystem.
+- [Quick start](/docs/mem-core/quick-start) — install, ingest, recall, and
+  source-code deep-dive pointers.
 
 ## Status
 
 - **v0.1.** Phase 0 evaluation complete (2026-10-19); Phase 1 & 2 landed
   (2026-12).
-- The LanceDB move (segments L1–L6: native FTS leg, wiring, evidence gate,
-  single-copy embeddings) is merged on the `lancedb-move` branch; sqlite-vec +
-  FTS5 remain the permanent default engines, with LanceDB selectable.
+- The LanceDB move (native FTS leg, wiring, evidence gate, single-copy
+  embeddings) is merged on the `lancedb-move` branch; sqlite-vec + FTS5 remain
+  the permanent default engines, with LanceDB selectable.
 - The MCP server lives in its own repo: **[loci](/docs/loci)**.
 - **Planned:** a repository split into `memory-core` (the library) and
   `memory-connectors` (protocol adapters); a Tauri desktop app with a

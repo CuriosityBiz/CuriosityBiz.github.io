@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 1
 title: loci
 ---
 
@@ -36,6 +36,13 @@ parameters:
 | `loci_recall` | Hybrid retrieval — vector + lexical legs, RRF fusion — with an explanation record. |
 | `loci_save` | Ingest a single piece of content (verbatim, through the Storer). |
 | `loci_fetch` | Retrieve full content by memory id. |
+
+## The docs
+
+- [Quick start](/docs/loci/quick-start) — install, run the MCP server,
+  connect a client, the tool list.
+- [How loci uses mem-core](/docs/loci/how-it-uses-mem-core) — the thin-wrapper
+  architecture, layer by layer, with a diagram.
 
 A small process-level LRU cache (max 8 entries) keeps `(store, vector index,
 lexical index)` tuples warm so long-lived MCP server processes don't rebuild
