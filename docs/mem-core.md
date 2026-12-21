@@ -1,0 +1,115 @@
+---
+sidebar_position: 2
+title: mem-core
+---
+
+# mem-core
+
+**A memory web for your AI tools. Local, open source, cross-platform.**
+
+## Purpose
+
+AI assistants forget everything between sessions. mem-core exists to give them
+**persistent memory** so they can develop a reliable understanding of context —
+avoid hallucinations during their work, and know exactly what they don't know.
+
+Two failure modes it pushes against:
+
+- **Summarizing systems** let an LLM decide what to remember. The reasoning
+  behind decisions gets thrown away.
+- **Flat vector stores** put everything in one index — no sense of time, no
+  structure, no way to tell a current fact from a stale one.
+
+mem-core keeps raw conversation text **verbatim**, links memories with typed
+strands, files every memory under a topic, and treats freshness — knowing what
+you no longer know — as the frontier worth building.
+
+## Design in brief
+
+Everything below is the measured design (`docs/design.md` in the mem-core
+repo), not a wishlist:
+
+- **Verbatim first.** No LLM is involved when a memory is written. The write
+  path — the *Storer* (the "loom") — chunks verbatim, assigns a topic, embeds,
+  and appends. Nothing is summarized away.
+- **SQLite is canonical.** One SQLite file (WAL mode) holds the canonical
+  memories, topics, and strands. Stored embeddings live only in a derived
+  Lance table — **single-copy embeddings** (plan 2026-12-19 §10).
+- **Hybrid retrieval.** Vector kNN plus lexical BM25, fused with **RRF**
+  (constant 61, the literature default, used as-is). Ranks, not scores — the
+  legs' scales never need calibration. Default engines are sqlite-vec + FTS5;
+  LanceDB native kNN + full-text over the same Lance table is an equal, opt-in
+  backend (owner decision 2026-12-20).
+- **Flat corpus + topic taxonomy.** Every memory has a topic (product word:
+  *spool*), with optional category/sub-category — organization, not routing.
+  Memories are linked with typed **strands**: `near`, `caused`, `supersedes`.
+- **Inspectable.** Every recall returns an explanation record: embedder id,
+  both leg lists, the fused order. Retrieval explains itself.
+- **Local by default.** No cloud calls are required; your data stays on your
+  machine.
+- **Exportable anywhere.** The `Exchange` port snapshots memories as canonical
+  NDJSON envelopes — to a file, a **git remote**, or S3 — so memories can live
+  wherever you keep things. Vectors never travel in the envelope: an export
+  with `with_vectors=True` refuses with a typed `ExchangeError` (a fresh
+  install re-embeds).
+
+### Why hybrid, and why nothing fancier
+
+The original design proposed spatial retrieval — rooms, walks, "retrieval as a
+walk." Before building it, the team built an evaluation harness first
+(Phase 0): 78 real sessions exported into a 229-chunk corpus, 68 QA pairs,
+paired bootstraps, six rounds of external adversarial review. Verdicts:
+
+- **Hybrid vector + full-text beats vector-only** (significant on MRR). For
+  short-window embedders the lexical leg compensates for truncated vectors;
+  for long-window models the lift is genuine complementarity.
+- **Routing showed no gain in any tested configuration** — so retrieval is one
+  flat index.
+- **Cross-encoder rerank** reordered results with zero net benefit at real
+  cost — cut on cost.
+
+The spatial machinery was built, benchmarked, and cut. The evidence trail is
+kept in `eval/RESULTS.md`; the old design is preserved in the archive. The
+embedding model remains **configuration, not a pin** — switching models is
+reconfigure + re-embed.
+
+## How it works
+
+Write path and read path, in one picture:
+
+```text
+WRITE   conversation ──> Storer ("the loom")
+                          chunk verbatim → assign topic → embed → append
+                          SQLite: canonical text + metadata (WAL)
+                          Lance:  single-copy vectors (derived table)
+
+RECALL  query ──┬──> vector kNN leg ──┐
+                │   (sqlite-vec default, Lance opt-in)
+                └──> lexical BM25 leg ─┴──> RRF fuse (k=61) ──> top-k
+                                                               + explanation record
+```
+
+Two legs, rank fusion, no routing step, no rerank by default (a `Reranker`
+port exists as an optional adapter — it failed its Phase-0 gate, but the port
+costs one ABC).
+
+The implementation is a Python reference library (`src/mem_core/`: storer,
+recall, fusion, storage, wiring — no UI or transport dependencies) with a thin
+CLI (`mem-core save | recall | status | export`) used by hooks. The design is
+ports-and-adapters throughout, so a planned Rust port would be a mechanical
+translation of interfaces, not a redesign.
+
+## Status
+
+- **v0.1.** Phase 0 evaluation complete (2026-10-19); Phase 1 & 2 landed
+  (2026-12).
+- The LanceDB move (segments L1–L6: native FTS leg, wiring, evidence gate,
+  single-copy embeddings) is merged on the `lancedb-move` branch; sqlite-vec +
+  FTS5 remain the permanent default engines, with LanceDB selectable.
+- The MCP server lives in its own repo: **[loci](/docs/loci)**.
+- **Planned:** a repository split into `memory-core` (the library) and
+  `memory-connectors` (protocol adapters); a Tauri desktop app with a
+  retrieval inspector; and the eventual Rust port.
+
+Prior art worth knowing: MemPalace popularized the palace metaphor, verbatim
+storage, and tiered loading for AI memory.

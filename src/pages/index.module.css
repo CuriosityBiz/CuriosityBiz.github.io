@@ -1,0 +1,29 @@
+.hero {
+  padding: 64px 0;
+  text-align: center;
+  background: linear-gradient(
+    180deg,
+    var(--ifm-color-emphasis-100) 0%,
+    var(--ifm-background-color) 100%
+  );
+}
+
+.heroTitle {
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+}
+
+.heroTagline {
+  font-size: 1.25rem;
+  color: var(--ifm-color-emphasis-700);
+  margin-bottom: 2rem;
+}
+
+.main {
+  padding: 48px 0 72px;
+}
+
+.sectionTitle {
+  text-align: center;
+  margin-bottom: 32px;
+}

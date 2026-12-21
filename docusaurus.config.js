@@ -1,0 +1,124 @@
+// @ts-check
+// `@type` JSDoc annotations allow editor autocompletion and type checking
+// (when paired with `@ts-check`).
+// There are various equivalent ways to declare your Docusaurus config.
+// See: https://docusaurus.io/docs/api/docusaurus-config
+
+import {themes as prismThemes} from 'prism-react-renderer';
+
+// This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
+
+/** @type {import('@docusaurus/types').Config} */
+const config = {
+  title: 'Curiosity Labs',
+  tagline: 'Fun side projects built by Anish and Bowen — just building stuff for fun.',
+  favicon: 'img/favicon.png',
+
+  // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
+  future: {
+    v4: true, // Improve compatibility with the upcoming Docusaurus v4
+  },
+
+  // Set the production url of your site here
+  url: 'https://curiositybiz.github.io',
+  // Set the /<baseUrl>/ pathname under which your site is served
+  baseUrl: '/',
+
+  // GitHub pages deployment config.
+  organizationName: 'CuriosityBiz',
+  projectName: 'CuriosityBiz.github.io',
+
+  onBrokenLinks: 'throw',
+  onBrokenAnchors: 'throw',
+
+  // Even if you don't use internationalization, you can use this field to set
+  // useful metadata like html lang. For example, if your site is Chinese, you
+  // may want to replace "en" with "zh-Hans".
+  i18n: {
+    defaultLocale: 'en',
+    locales: ['en'],
+  },
+
+  presets: [
+    [
+      'classic',
+      /** @type {import('@docusaurus/preset-classic').Options} */
+      ({
+        docs: {
+          sidebarPath: './sidebars.js',
+          editUrl: 'https://github.com/CuriosityBiz/CuriosityBiz.github.io/edit/main/',
+        },
+        blog: false,
+        theme: {
+          customCss: './src/css/custom.css',
+        },
+      }),
+    ],
+  ],
+
+  themeConfig:
+    /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
+    ({
+      // Social card (also feeds OG/Twitter metadata)
+      image: 'img/og-image.png',
+      colorMode: {
+        defaultMode: 'dark',
+        disableSwitch: false,
+        respectPrefersColorScheme: true,
+      },
+      navbar: {
+        title: 'Curiosity Labs',
+        logo: {
+          alt: 'Curiosity Labs logo',
+          src: 'img/logo.svg',
+        },
+        items: [
+          {
+            type: 'docSidebar',
+            sidebarId: 'showcaseSidebar',
+            position: 'left',
+            label: 'Showcase',
+          },
+          {
+            href: 'https://github.com/CuriosityBiz',
+            label: 'GitHub',
+            position: 'right',
+          },
+        ],
+      },
+      footer: {
+        style: 'dark',
+        links: [
+          {
+            title: 'Showcase',
+            items: [
+              {
+                label: 'mem-core',
+                to: '/docs/mem-core',
+              },
+              {
+                label: 'loci',
+                to: '/docs/loci',
+              },
+            ],
+          },
+          {
+            title: 'More',
+            items: [
+              {
+                label: 'GitHub',
+                href: 'https://github.com/CuriosityBiz',
+              },
+            ],
+          },
+        ],
+        copyright: `Built for fun by Anish and Bowen © ${new Date().getFullYear()}. Built with Docusaurus.`,
+      },
+      prism: {
+        theme: prismThemes.github,
+        darkTheme: prismThemes.dracula,
+      },
+    }),
+};
+
+export default config;

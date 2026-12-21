@@ -1,0 +1,60 @@
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.card {
+  flex: 1 1 260px;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 10px;
+  background: var(--ifm-background-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  transition:
+    border-color 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.card:hover {
+  border-color: var(--ifm-color-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(33, 96, 253, 0.15);
+  text-decoration: none;
+}
+
+.cardTitle {
+  margin: 0 0 8px;
+  font-size: 1.4rem;
+}
+
+.cardDescription {
+  flex: 1;
+  margin: 0 0 12px;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.95rem;
+}
+
+.cardLink {
+  align-self: flex-start;
+  font-weight: 600;
+  color: var(--ifm-color-primary);
+}
+
+.placeholder {
+  border-style: dashed;
+  box-shadow: none;
+  background: var(--cl-accent-soft);
+}
+
+.placeholder:hover {
+  border-color: var(--cl-accent);
+  box-shadow: none;
+}

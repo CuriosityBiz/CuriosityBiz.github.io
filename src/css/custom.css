@@ -1,0 +1,68 @@
+/**
+ * Curiosity Labs — custom Infima palette.
+ *
+ * Design tokens (owner spec, Dyte recipe):
+ *   primary            #2160fd  (blue)
+ *   secondary/accent   #f13e1b  (orange)
+ *   light background   #f9f9f9
+ *   dark background    #191919
+ * Dark mode is the default; the toggle stays on and both themes are tuned.
+ */
+
+:root {
+  /* Primary ramp around #2160fd */
+  --ifm-color-primary: #2160fd;
+  --ifm-color-primary-dark: #1a4ed4;
+  --ifm-color-primary-darker: #1746c4;
+  --ifm-color-primary-darkest: #133aa1;
+  --ifm-color-primary-light: #3d74fd;
+  --ifm-color-primary-lighter: #4d7efd;
+  --ifm-color-primary-lightest: #6690fd;
+
+  /* Secondary / orange accent #f13e1b */
+  --ifm-color-secondary: #f13e1b;
+  --ifm-color-secondary-dark: #d93414;
+  --ifm-color-secondary-darker: #c82f12;
+  --ifm-color-secondary-darkest: #a5270f;
+  --ifm-color-secondary-light: #f35536;
+  --ifm-color-secondary-lighter: #f46448;
+  --ifm-color-secondary-lightest: #f67d65;
+
+  /* Light background */
+  --ifm-background-color: #f9f9f9;
+
+  --ifm-code-font-size: 95%;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+
+  /* Project-local accent alias used by the homepage cards */
+  --cl-accent: #f13e1b;
+  --cl-accent-soft: rgba(241, 62, 27, 0.12);
+}
+
+/* For readability concerns, the primary is lightened in dark mode. */
+[data-theme='dark'] {
+  --ifm-color-primary: #6b9aff;
+  --ifm-color-primary-dark: #5288f7;
+  --ifm-color-primary-darker: #467ceb;
+  --ifm-color-primary-darkest: #3567d1;
+  --ifm-color-primary-light: #84adff;
+  --ifm-color-primary-lighter: #93b7ff;
+  --ifm-color-primary-lightest: #adc7ff;
+
+  /* Orange accent stays vivid on dark */
+  --ifm-color-secondary: #f13e1b;
+  --ifm-color-secondary-dark: #f13e1b;
+  --ifm-color-secondary-darker: #d93414;
+  --ifm-color-secondary-darkest: #c82f12;
+  --ifm-color-secondary-light: #f35536;
+  --ifm-color-secondary-lighter: #f46448;
+  --ifm-color-secondary-lightest: #f67d65;
+
+  /* Dark background */
+  --ifm-background-color: #191919;
+
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+
+  --cl-accent: #f13e1b;
+  --cl-accent-soft: rgba(241, 62, 27, 0.18);
+}
