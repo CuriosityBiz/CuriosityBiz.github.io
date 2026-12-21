@@ -174,7 +174,7 @@ function SharingDiagram() {
       aria-label="You, a teammate, a friend and a whole company each keep a full local store and sync it both ways with a shared memory space over any git remote">
       <ArrowMarkers />
       {/* center */}
-      <rect className={styles.dgBoxPrimaryFill} x="310" y="140" width="280" height="120" rx="20" />
+      <rect className={styles.dgBoxPrimaryFill} x="260" y="140" width="380" height="120" rx="20" />
       <text className={styles.dgTextBold} x="450" y="190" textAnchor="middle">
         <tspan x="450" dy="0">shared memory space</tspan>
         <tspan x="450" dy="34" className={styles.dgSmallBold}>any git remote</tspan>
@@ -189,10 +189,10 @@ function SharingDiagram() {
       <rect className={styles.dgBox} x="650" y="280" width="230" height="80" rx="18" />
       <text className={styles.dgText} x="765" y="328" textAnchor="middle">whole company</text>
       {/* two-way edges */}
-      <line className={styles.dgEdgePrimary} x1="230" y1="90" x2="310" y2="170" markerStart="url(#deck-arrow)" markerEnd="url(#deck-arrow)" />
-      <line className={styles.dgEdgePrimary} x1="230" y1="310" x2="310" y2="230" markerStart="url(#deck-arrow)" markerEnd="url(#deck-arrow)" />
-      <line className={styles.dgEdgePrimary} x1="670" y1="90" x2="590" y2="170" markerStart="url(#deck-arrow)" markerEnd="url(#deck-arrow)" />
-      <line className={styles.dgEdgePrimary} x1="650" y1="310" x2="590" y2="230" markerStart="url(#deck-arrow)" markerEnd="url(#deck-arrow)" />
+      <line className={styles.dgEdgePrimary} x1="230" y1="90" x2="260" y2="170" markerStart="url(#deck-arrow)" markerEnd="url(#deck-arrow)" />
+      <line className={styles.dgEdgePrimary} x1="230" y1="310" x2="260" y2="230" markerStart="url(#deck-arrow)" markerEnd="url(#deck-arrow)" />
+      <line className={styles.dgEdgePrimary} x1="670" y1="90" x2="640" y2="170" markerStart="url(#deck-arrow)" markerEnd="url(#deck-arrow)" />
+      <line className={styles.dgEdgePrimary} x1="650" y1="310" x2="640" y2="230" markerStart="url(#deck-arrow)" markerEnd="url(#deck-arrow)" />
     </svg>
   );
 }
