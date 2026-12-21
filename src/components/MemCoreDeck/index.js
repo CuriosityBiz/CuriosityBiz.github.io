@@ -14,6 +14,16 @@ import styles from './styles.module.css';
  * scroll (no scroll-snap — it made wheel scrolling lurch between 100vh
  * slides and stuttered on touch), keyboard scrolling stays native.
  *
+ * Present mode (Present button bottom-right, or Alt+P anywhere on the
+ * page): the deck requests fullscreen and keys step between slides —
+ * PgDn/Space/ArrowDown/ArrowRight next, PgUp/ArrowUp/ArrowLeft previous,
+ * Home/End first/last, Esc exits and restores the reading position. A
+ * horizontal swipe steps slides on touch; vertical touch scrolling stays
+ * natural. If the browser denies fullscreen the deck still presents,
+ * keyboard-driven, and the hint says fullscreen is unavailable. Reading
+ * mode is untouched: only Alt+P is intercepted; every other key keeps its
+ * browser default.
+ *
  * Every claim here is sourced from the mem-core repo (README.md,
  * docs/design.md, eval/RESULTS.md at commit c427bc5) and the loci repo.
  * Source lines are printed on the slides that carry numbers.
@@ -363,6 +373,101 @@ export default function MemCoreDeck() {
   const rootRef = useRef(null);
   const slideRefs = useRef([]);
   const [active, setActive] = useState(0);
+  const [present, setPresent] = useState(false);
+  const [hintVisible, setHintVisible] = useState(false);
+  const [fsFailed, setFsFailed] = useState(false);
+  const presentRef = useRef(false);
+  const activeRef = useRef(0);
+  const targetRef = useRef(0);
+  const flightUntilRef = useRef(0);
+  const savedScrollRef = useRef(0);
+  const hintTimerRef = useRef(0);
+
+  // the rail's active slide, mirrored for the present-mode key handler
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
+
+  const prefersReduced = () =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Programmatic slide steps: scrollIntoView honours .slide's
+  // scroll-margin-top (sticky navbar; zero once the deck itself is
+  // fullscreened, see styles) and scrolls whichever ancestor is the active
+  // scroller — the page in reading mode, the fullscreened deck in present
+  // mode. It also marks a short "in flight" window so rapid key repeats
+  // each move exactly one slide.
+  const scrollToSlide = (index) => {
+    const s = slideRefs.current[index];
+    if (!s) return;
+    flightUntilRef.current = performance.now() + 900;
+    s.scrollIntoView({block: 'start', behavior: prefersReduced() ? 'auto' : 'smooth'});
+  };
+
+  const showHint = () => {
+    setHintVisible(true);
+    if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = window.setTimeout(() => setHintVisible(false), 3200);
+  };
+
+  const fsElement = () =>
+    document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
+
+  const restoreReading = () => {
+    window.scrollTo({top: savedScrollRef.current, behavior: prefersReduced() ? 'auto' : 'smooth'});
+  };
+
+  // Enter present mode: remember where the reader was, align to the slide
+  // the rail marks active, then take the deck fullscreen. Fullscreen is
+  // best-effort — a denied or absent API still leaves a keyboard-driven
+  // deck, and the hint then says fullscreen is unavailable.
+  const enterPresent = () => {
+    if (presentRef.current) return;
+    savedScrollRef.current = window.scrollY;
+    presentRef.current = true;
+    targetRef.current = activeRef.current;
+    setFsFailed(false);
+    setPresent(true);
+    showHint();
+    scrollToSlide(activeRef.current);
+    const root = rootRef.current;
+    const reqFs = root?.requestFullscreen ?? root?.webkitRequestFullscreen;
+    if (typeof reqFs === 'function') {
+      try {
+        Promise.resolve(reqFs.call(root)).catch(() => {
+          setFsFailed(true);
+          showHint();
+        });
+      } catch {
+        setFsFailed(true);
+      }
+    } else {
+      setFsFailed(true);
+    }
+  };
+
+  const exitPresent = () => {
+    if (!presentRef.current) return;
+    presentRef.current = false;
+    setPresent(false);
+    const exitFs = document.exitFullscreen ?? document.webkitExitFullscreen;
+    if (fsElement() && typeof exitFs === 'function') {
+      Promise.resolve(exitFs.call(document)).then(restoreReading, restoreReading);
+    } else {
+      restoreReading();
+    }
+  };
+
+  // One slide per press: while a programmatic step is still in flight the
+  // base is the slide we last stepped to (so quick repeats land exactly one
+  // slide each); otherwise it is whatever slide the rail currently marks.
+  const advance = (dir) => {
+    const base =
+      performance.now() < flightUntilRef.current ? targetRef.current : activeRef.current;
+    const next = Math.max(0, Math.min(SLIDES.length - 1, base + dir));
+    targetRef.current = next;
+    scrollToSlide(next);
+  };
 
   // Reveal: IntersectionObserver toggles `is-visible` once, as a slide
   // approaches — rootMargin lifts the bottom edge 10% so a slide that has
@@ -439,8 +544,116 @@ export default function MemCoreDeck() {
     };
   }, []);
 
+  // Keys. Reading mode: only Alt+P is ours — PgUp/PgDn/Space/arrows keep
+  // their browser defaults and scroll the page natively. Present mode:
+  // the keys above step between slides instead.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyP') {
+        e.preventDefault();
+        if (presentRef.current) exitPresent();
+        else enterPresent();
+        return;
+      }
+      if (!presentRef.current) return;
+      switch (e.key) {
+        case 'PageDown':
+        case ' ':
+        case 'ArrowDown':
+        case 'ArrowRight':
+          e.preventDefault();
+          advance(1);
+          break;
+        case 'PageUp':
+        case 'ArrowUp':
+        case 'ArrowLeft':
+          e.preventDefault();
+          advance(-1);
+          break;
+        case 'Home':
+          e.preventDefault();
+          targetRef.current = 0;
+          scrollToSlide(0);
+          break;
+        case 'End':
+          e.preventDefault();
+          targetRef.current = SLIDES.length - 1;
+          scrollToSlide(SLIDES.length - 1);
+          break;
+        case 'Escape':
+          e.preventDefault();
+          exitPresent();
+          break;
+        default:
+          break;
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Present mode, touch: a horizontal swipe steps slides; vertical touch
+  // scrolling stays natural (nothing is prevented, listeners are passive).
+  useEffect(() => {
+    if (!present) return undefined;
+    let sx = 0;
+    let sy = 0;
+    let live = false;
+    const onStart = (e) => {
+      const t = e.changedTouches[0];
+      sx = t.clientX;
+      sy = t.clientY;
+      live = true;
+    };
+    const onEnd = (e) => {
+      if (!live) return;
+      live = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx;
+      const dy = t.clientY - sy;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        advance(dx < 0 ? 1 : -1);
+      }
+    };
+    window.addEventListener('touchstart', onStart, {passive: true});
+    window.addEventListener('touchend', onEnd, {passive: true});
+    return () => {
+      window.removeEventListener('touchstart', onStart);
+      window.removeEventListener('touchend', onEnd);
+    };
+  }, [present]);
+
+  // The browser chrome itself ended fullscreen (Esc on the overlay, a
+  // mobile gesture): leave present mode cleanly and put the reader back.
+  useEffect(() => {
+    const onFsChange = () => {
+      if (!fsElement() && presentRef.current) {
+        presentRef.current = false;
+        setPresent(false);
+        restoreReading();
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange);
+    };
+  }, []);
+
+  // drop any pending hint timer with the component
+  useEffect(
+    () => () => {
+      if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
+    },
+    [],
+  );
+
   return (
-    <div className={`${styles.deckRoot} mem-core-deck`} ref={rootRef}>
+    <div
+      className={`${styles.deckRoot} mem-core-deck ${present ? styles.deckPresent : ''}`}
+      data-present={present ? 'true' : undefined}
+      ref={rootRef}>
       <nav className={styles.rail} aria-label="Deck progress">
         {SLIDES.map((s, i) => (
           <a
@@ -456,6 +669,28 @@ export default function MemCoreDeck() {
           </a>
         ))}
       </nav>
+
+      <button
+        type="button"
+        className={styles.presentBtn}
+        aria-pressed={present ? 'true' : 'false'}
+        onClick={(e) => {
+          // blur so Space (next slide in present mode) never re-triggers
+          // the button on keyup
+          e.currentTarget.blur();
+          if (presentRef.current) exitPresent();
+          else enterPresent();
+        }}>
+        {present ? 'Exit present' : 'Present'}
+      </button>
+      {present && (
+        <div
+          className={`${styles.presentHint} ${hintVisible ? '' : styles.presentHintHidden}`}
+          role="status"
+          aria-live="polite">
+          {fsFailed ? 'Fullscreen unavailable — Esc to exit' : 'Esc to exit present mode'}
+        </div>
+      )}
 
       <Slide id="hook" index={0} kicker="The problem" className={styles.slideHook}>
         <h1 className={styles.headlineXl}>

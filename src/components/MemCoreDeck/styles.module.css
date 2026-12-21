@@ -825,6 +825,73 @@
   }
 }
 
+/* ---- Present mode ------------------------------------------------------ */
+/* Enter with the Present button (bottom-right) or Alt+P. The deck element
+   goes fullscreen when the browser allows; keys step between slides and
+   the hint fades out after a few seconds. Reading mode is never hijacked. */
+.deckPresent {
+  background: var(--ifm-background-color);
+}
+
+/* Fullscreened deck: no sticky navbar above it, so slide steps align slides
+   flush with the top edge instead of leaving the 60px anchor margin; the
+   UA :fullscreen styles do not set overflow, so make the deck itself the
+   scroller — keys, wheel and touch then all scroll it natively. */
+.deckRoot:fullscreen {
+  overflow: auto;
+}
+
+.deckRoot:fullscreen .slide {
+  scroll-margin-top: 0;
+}
+
+.presentBtn {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 10;
+  font-family: var(--ifm-heading-font-family);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ifm-color-emphasis-700);
+  background: var(--cl-card-bg);
+  border: 1px solid var(--cl-card-border);
+  border-radius: 999px;
+  padding: 9px 18px;
+  cursor: pointer;
+  box-shadow: var(--cl-card-shadow);
+}
+
+.presentBtn:hover,
+.presentBtn:focus-visible {
+  color: var(--deck-blue-text);
+  border-color: var(--deck-blue-text);
+}
+
+.presentHint {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 20;
+  background: var(--cl-card-bg);
+  border: 1px solid var(--cl-card-border);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ifm-color-emphasis-700);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.presentHintHidden {
+  opacity: 0;
+}
+
 /* ---- Reveal animation -------------------------------------------------- */
 /* Hidden state exists only after JS adds `deck-anim`; static HTML / no-JS
    shows every slide. Children stagger 0 / 120 / 240ms (capped). */
@@ -877,7 +944,9 @@
 
   .dot,
   .dotMark,
-  .dotLabel {
+  .dotLabel,
+  .presentBtn,
+  .presentHint {
     transition: none;
   }
 }
