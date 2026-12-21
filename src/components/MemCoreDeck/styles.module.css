@@ -538,6 +538,16 @@
   fill: var(--deck-orange);
 }
 
+/* SVG label fills (slide 7). --deck-ink rides on --ifm-heading-color,
+   which this site's theme never defines; an unresolved var in `fill`
+   falls back to black, so on the dark page the labels sat at ~1.3:1.
+   Dark mode pins the fill to the body text colour; light stays black. */
+:global([data-theme='dark']) .dgText,
+:global([data-theme='dark']) .dgTextBold,
+:global([data-theme='dark']) .dgSmallBold {
+  fill: var(--ifm-font-color-base);
+}
+
 /* ---- Mermaid diagrams (slides 4 and 5) ---------------------------------- */
 /* the single-column (TB) variant is narrow by nature; without a cap its
    svg would scale up to the full column on tablets and dwarf the copy */
