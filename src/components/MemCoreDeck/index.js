@@ -68,7 +68,7 @@ const RETRIEVAL_LR = `flowchart LR
   Q["your question"] --> E["embed query"]
   E --> V["vector leg<br/>exact kNN<br/>2× top-k"]
   Q --> L["lexical leg<br/>BM25 full text<br/>2× top-k"]
-  V --> R["RRF fuse, k = 61<br/>ranks, not scores"]
+  V --> R["RRF fuse<br/>k = 61<br/>ranks, not scores"]
   L --> R
   R --> H["top-k hits"]
   R -.-> X["explanation record<br/>both leg lists<br/>fused order"]
@@ -82,7 +82,7 @@ const RETRIEVAL_TB = `flowchart TB
   Q["your question"] --> E["embed query"]
   E --> V["vector leg<br/>exact kNN<br/>2× top-k"]
   Q --> L["lexical leg<br/>BM25 full text<br/>2× top-k"]
-  V --> R["RRF fuse, k = 61<br/>ranks, not scores"]
+  V --> R["RRF fuse<br/>k = 61<br/>ranks, not scores"]
   L --> R
   R --> H["top-k hits"]
   R -.-> X["explanation record<br/>both leg lists<br/>fused order"]
@@ -120,17 +120,21 @@ const STORAGE_LR = `flowchart LR
   class VEC neutral
   class LF orange`;
 const STORAGE_TB = `flowchart TB
-  TS["SQLite — canonical<br/>memories (verbatim text)<br/>topics · strands · FTS5 (default)"]
-  TS -->|"republish"| V["Lance table — derived<br/>vector store of record<br/>vector column: the only<br/>copy of every vector"]
-  TS --> C["Lance content column"]
-  V -->|"mirror"| VEC["vec0 index<br/>default vector engine"]
-  C -->|"indexed by"| LF["Lance FTS<br/>opt-in engine"]
+  TS["SQLite — canonical<br/>memories: verbatim text<br/>topics · strands · FTS5"]
+  TS --> V["Lance table (derived)<br/>vector store of record<br/>vector column:<br/>only copy of vectors"]
+  V --- C["content column<br/>(same Lance table)"]
+  V --> VEC["vec0 index<br/>default engine"]
+  C --> LF["Lance FTS<br/>opt-in engine"]
   classDef blue fill:#eaf0ff,stroke:#2160fd,stroke-width:2px,color:#1b1f23
   classDef neutral fill:#f4f5f7,stroke:#c9ced6,stroke-width:1.5px,color:#595959
   classDef orange fill:#fdeae5,stroke:#f13e1b,stroke-width:1.5px,color:#1b1f23
   class V,C blue
   class VEC neutral
   class LF orange`;
+
+
+
+
 
 
 function useNarrow() {

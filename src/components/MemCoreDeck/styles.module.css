@@ -688,6 +688,16 @@
 }
 
 /* ---- Mobile ----------------------------------------------------------- */
+/* Phones: the mermaid blocks go full-bleed (16px from each edge) so the
+   graphs keep the largest scale their viewBox allows. */
+@media (max-width: 700px) {
+  .slide .mermaid {
+    width: auto;
+    margin-left: -32px;
+    margin-right: -16px;
+  }
+}
+
 @media (max-width: 996px) {
   .slide {
     padding: 88px 48px 64px 24px; /* room for the rail on the right edge */
