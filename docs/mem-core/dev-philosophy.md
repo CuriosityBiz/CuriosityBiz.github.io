@@ -70,11 +70,14 @@ claim it.
 
 ## Single-copy doctrine
 
-Stored vectors are derived data. They live in exactly one place — the Lance
-table — and **regenerate from text** when lost (`mem-core re-embed`), never
-copied from a second source. No blob columns in SQLite, no vec0 table as a
-second truth: the default engine's vec0 mirror is *derived from* the Lance
-table and healed from it. Two copies of the same vector is a bug.
+Stored vectors are derived data. They live in exactly one place — the
+**store of record** — and **regenerate from text** when lost
+(`mem-core re-embed`), never copied from a second source. No blob columns
+in SQLite's `memories` rows, and never two truths: under the default
+all-SQLite store the vec0 `memories_vec` table *is* the store of record;
+under the opt-in Lance store the Lance table is, and the default engine's
+vec0 mirror is derived from it and healed from it. Two copies of the same
+vector is a bug.
 
 ## Counts, not contents
 

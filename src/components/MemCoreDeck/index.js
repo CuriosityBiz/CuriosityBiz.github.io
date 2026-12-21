@@ -103,36 +103,41 @@ const RETRIEVAL_TB = `flowchart TB
   class X neutral
 `;
 
-/* Slide 5 — the storage split (mermaid): SQLite canonical, Lance derived and
-   the vector store of record; default engines sqlite-vec + FTS5, LanceDB opt-in. */
+/* Slide 5 — the storage split (mermaid): SQLite canonical, and the store
+   key picks the vector store of record — the vec0 table under the default
+   all-SQLite store, the Lance table under the opt-in Lance store; default
+   engines sqlite-vec + FTS5, LanceDB opt-in. */
 const STORAGE_LR = `flowchart LR
   subgraph SQL["SQLite — canonical"]
     direction TB
     M["memories<br/>verbatim text, no vector blob"]
     F["FTS5 lexical index<br/>default lexical engine<br/>+ topics · strands"]
+    V0["vec0 memories_vec table<br/>store of record<br/>(default store)"]
   end
-  subgraph LANCE["Lance table — derived, vector store of record"]
+  subgraph LANCE["Lance table — opt-in store of record"]
     direction TB
     V["vector column<br/>the only copy of every vector"]
     C["content column"]
   end
+  M -->|"append vectors<br/>(default store)"| V0
   M -->|"republish<br/>text + metadata"| V
   M --> C
-  V -->|"derive mirror"| VEC["vec0 index<br/>default vector engine"]
+  V -->|"derive mirror<br/>(Lance store)"| V0
   C -->|"indexed by"| LF["Lance FTS<br/>opt-in engine"]
   class V,C blue
-  class VEC neutral
+  class V0 neutral
   class LF orange
 `;
 
 const STORAGE_TB = `flowchart TB
   TS["SQLite — canonical<br/>memories: verbatim text<br/>topics · strands · FTS5"]
-  TS --> V["Lance table (derived)<br/>vector store of record<br/>vector column:<br/>only copy of vectors"]
+  TS -->|"store: sqlite (default)"| V0["vec0 memories_vec table<br/>store of record<br/>sqlite-vec default engine"]
+  TS -->|"store: lance (opt-in)"| V["Lance table<br/>store of record<br/>vector column: only copy"]
   V --- C["content column<br/>(same Lance table)"]
-  V --> VEC["vec0 index<br/>default engine"]
+  V -->|"derive mirror"| V0
   C --> LF["Lance FTS<br/>opt-in engine"]
   class V,C blue
-  class VEC neutral
+  class V0 neutral
   class LF orange
 `;
 
@@ -765,16 +770,18 @@ export default function MemCoreDeck() {
       <Slide id="storage" index={4} kicker="Built to last" className={styles.slideDiagram}>
         <h2 className={styles.headline}>Text is the truth. Vectors are a cache.</h2>
         <p className={styles.body}>
-          SQLite holds the canonical verbatim text. One derived Lance table
-          holds the only copy of your vectors.
+          SQLite holds the canonical verbatim text — and, on the default
+          all-SQLite store, the vectors too. Opt into a Lance table and it
+          becomes the store of record instead.
         </p>
         <MermaidDiagram
           wide={STORAGE_LR}
           narrow={STORAGE_TB}
-          label="SQLite holds the canonical verbatim memories, topics, strands and the FTS5 index; a derived Lance table holds the vector column with the only copy of every vector and a content column; a vec0 mirror derives from it and Lance FTS indexes the content"
+          label="SQLite holds the canonical verbatim memories, topics, strands and the FTS5 index; the store of record for vectors is the vec0 memories_vec table under the default sqlite store, or the Lance table under the opt-in lance store, where vec0 derives a mirror and Lance FTS indexes the content column"
         />
         <p className={styles.engineStrip}>
-          engines read from it: <strong>sqlite-vec + FTS5 by default</strong>, LanceDB opt-in
+          store of record: <strong>all-SQLite vec0 by default</strong>, Lance
+          opt-in · engines: sqlite-vec + FTS5, LanceDB
         </p>
       </Slide>
 

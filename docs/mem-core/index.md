@@ -32,8 +32,10 @@ Everything below is the measured design ([full design doc](https://github.com/Cu
   path — the *Storer* (the "loom") — chunks verbatim, assigns a topic, embeds,
   and appends. Nothing is summarized away.
 - **SQLite is canonical.** One SQLite file (WAL mode) holds the canonical
-  memories, topics, and strands. Stored embeddings live only in a derived Lance
-  table — **single-copy embeddings** (they regenerate from text, never copy).
+  memories, topics, and strands. Stored embeddings live in one place — the
+  **store of record** — with a single copy that regenerates from text and
+  never copies: the vec0 SQLite table by default, or a derived Lance table on
+  `store: lance`.
 - **Hybrid retrieval.** Vector kNN plus lexical BM25, fused with **RRF**
   (constant 61, the literature default, used as-is). Ranks, not scores — the
   legs' scales never need calibration. Default engines are sqlite-vec + FTS5;
@@ -79,7 +81,9 @@ Write path and read path, in one picture:
 WRITE   conversation ──> Storer ("the loom")
                         chunk verbatim → assign topic → embed → append
                         SQLite: canonical text + metadata (WAL)
-                        Lance:  single-copy vectors (derived table)
+                        vectors: vec0 table by default / Lance table on
+                                 store: lance — one store of record,
+                                 single copy
 
 RECALL  query ──┬──> vector kNN leg ──┐
                 │   (sqlite-vec default, Lance opt-in)
@@ -121,9 +125,11 @@ Read in this order:
 
 - **v0.1.** Phase 0 evaluation complete (2026-10-19); Phase 1 & 2 landed
   (2026-12).
-- The LanceDB move (native FTS leg, wiring, evidence gate, single-copy
-  embeddings) is merged on the `lancedb-move` branch; sqlite-vec + FTS5 remain
-  the permanent default engines, with LanceDB selectable.
+- The store × engine matrix has landed on `main` (PR #24): the all-SQLite
+  store is the shipped default (vec0 is the store of record, no extra
+  dependency), the Lance store and LanceDB engines are opt-in, and a store
+  switch never loses a vector. sqlite-vec + FTS5 remain the permanent default
+  engines.
 - The MCP server lives in its own repo: **[loci](/projects/loci)**.
 - **Planned:** a repository split into `memory-core` (the library) and
   `memory-connectors` (protocol adapters); a Tauri desktop app with a

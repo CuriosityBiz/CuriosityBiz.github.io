@@ -22,7 +22,7 @@ to loci under that path, or adjust the source to your checkout):
 git clone https://github.com/CuriosityBiz/mem-core.git
 git clone https://github.com/CuriosityBiz/loci.git
 cd loci
-uv sync --extra lancedb        # lancedb extra is required by mem-core under every engine
+uv sync --extra lancedb        # only needed on mem-core's Lance store / Lance engines
 ```
 
 ## Run the MCP server
