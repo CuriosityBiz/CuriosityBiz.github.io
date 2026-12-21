@@ -34,3 +34,11 @@
     max-width: 440px;
   }
 }
+/* Two links side by side (design story + pitch deck); wraps on narrow cards */
+.cardLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  position: relative;
+  z-index: 1;
+}

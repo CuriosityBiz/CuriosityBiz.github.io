@@ -331,3 +331,42 @@ body {
 .cl-card-head .cl-card-title {
   margin: 0;
 }
+
+/* ---------------------------------------------------------------------------
+ * mem-core pitch deck (docs/mem-core/deck): the deck is full-viewport, so on
+ * that one page the docs sidebar steps aside and the main column takes the
+ * width. Proximity scroll-snap (never mandatory) so whole slides tend to
+ * settle in view; keyboard scrolling stays native.
+ * ------------------------------------------------------------------------- */
+[class*='docRoot']:has(.mem-core-deck) > aside.theme-doc-sidebar-container {
+  display: none;
+}
+
+main.docMainContainer:has(.mem-core-deck) {
+  margin-left: 0;
+}
+
+main.docMainContainer > .container:has(.mem-core-deck) {
+  padding: 0 !important;
+  max-width: none !important;
+}
+
+[class*='docItemContainer']:has(.mem-core-deck) {
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+.theme-doc-breadcrumbs:has(~ .theme-doc-markdown:has(.mem-core-deck)),
+.theme-doc-footer-edit-meta-row:has(~ .theme-doc-markdown:has(.mem-core-deck)) {
+  display: none;
+}
+
+html:has(.mem-core-deck) {
+  scroll-snap-type: y proximity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.mem-core-deck) {
+    scroll-snap-type: none;
+  }
+}

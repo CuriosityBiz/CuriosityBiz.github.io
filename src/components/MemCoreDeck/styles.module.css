@@ -1,0 +1,625 @@
+/**
+ * mem-core pitch deck styles.
+ *
+ * Typography floor (owner spec): body copy on a slide never drops below
+ * ~40px on desktop; headlines 80–96px. Mobile degrades with clamps and
+ * stacked cards. Reduced motion: no transitions, everything visible.
+ */
+
+.deckRoot {
+  --deck-body: clamp(24px, 2.1rem + 0.6vw, 44px); /* 40.8px @1200, 42px @1440 */
+  --deck-head: clamp(40px, 6.4vw, 96px); /* 92px @1440 */
+  --deck-head-xl: clamp(44px, 7.5vw, 112px);
+  --deck-code: clamp(20px, 2.4vw, 42px);
+  --deck-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --deck-blue: #2160fd;
+  --deck-blue-soft: rgba(33, 96, 253, 0.12);
+  --deck-orange: #f13e1b;
+  --deck-orange-soft: rgba(241, 62, 27, 0.12);
+  --deck-ink: var(--ifm-heading-color);
+  --deck-ink-soft: var(--ifm-color-emphasis-700);
+  position: relative;
+  width: 100%;
+}
+
+/* ---- Slides ------------------------------------------------------------ */
+.slide {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 96px clamp(24px, 6vw, 96px);
+  scroll-snap-align: start;
+  scroll-margin-top: 60px;
+  position: relative;
+}
+
+.slide + .slide {
+  border-top: 1px solid var(--cl-card-border);
+}
+
+.inner {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: clamp(20px, 3vh, 40px);
+  font-family: var(--ifm-heading-font-family);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.number {
+  color: var(--deck-orange); /* rare orange: the slide number only */
+}
+
+.kicker {
+  color: var(--deck-blue);
+}
+
+/* Diagram slides: tighter headline + smaller diagram so the slide fits a
+   laptop viewport in one piece. */
+.slideDiagram .headline {
+  font-size: clamp(36px, 4.4vw, 64px);
+}
+
+.slideDiagram .body {
+  max-width: 30em;
+}
+
+.slideDiagram .diagram {
+  max-width: 760px;
+}
+
+.slideDiagram .pillsCompact {
+  margin-top: 0.4em;
+  gap: 12px;
+}
+
+.pills.pillsCompact li {
+  font-size: clamp(20px, 1.6vw, 28px);
+  padding: 0.25em 0.8em;
+}
+
+@media (max-width: 1200px) {
+  .dotLabel {
+    display: none;
+  }
+}
+
+.slideDiagram {
+  padding-top: 72px;
+  padding-bottom: 40px;
+}
+
+/* ---- Type -------------------------------------------------------------- */
+.headline,
+.headlineXl,
+.heroWord {
+  font-family: var(--ifm-heading-font-family);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  color: var(--deck-ink);
+  margin: 0 0 0.35em;
+}
+
+.headline {
+  font-size: var(--deck-head);
+}
+
+.headlineXl {
+  font-size: var(--deck-head-xl);
+}
+
+.heroWord {
+  font-size: var(--deck-head-xl);
+  color: var(--deck-blue);
+  margin-bottom: 0.15em;
+}
+
+.lede {
+  font-size: var(--deck-body);
+  line-height: 1.35;
+  color: var(--deck-ink-soft);
+  max-width: 22em;
+  margin: 0;
+}
+
+.body {
+  font-size: var(--deck-body);
+  line-height: 1.35;
+  color: var(--deck-ink-soft);
+  max-width: 26em;
+  margin: 0 0 0.6em;
+}
+
+.source {
+  font-size: clamp(20px, 1.3vw, 24px);
+  line-height: 1.4;
+  color: var(--ifm-color-emphasis-600);
+  margin: 1.2em 0 0;
+  font-family: var(--ifm-font-family-base);
+  font-weight: 400;
+}
+
+.source a {
+  color: var(--ifm-color-primary);
+}
+
+/* ---- Cards / lists ----------------------------------------------------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  margin-top: 0.4em;
+}
+
+.card {
+  background: var(--cl-card-bg);
+  border: 1px solid var(--cl-card-border);
+  border-radius: 20px;
+  box-shadow: var(--cl-card-shadow);
+  padding: 32px 32px 40px;
+}
+
+.cardIndex {
+  display: inline-block;
+  font-family: var(--ifm-heading-font-family);
+  font-weight: 800;
+  font-size: 24px;
+  color: var(--deck-blue);
+  margin-bottom: 8px;
+}
+
+.cardTitle {
+  font-family: var(--ifm-heading-font-family);
+  font-weight: 700;
+  font-size: clamp(30px, 2.6vw, 44px);
+  letter-spacing: -0.02em;
+  margin: 0 0 0.3em;
+  color: var(--deck-ink);
+}
+
+.cardText {
+  font-size: var(--deck-body);
+  line-height: 1.3;
+  margin: 0;
+  color: var(--deck-ink-soft);
+}
+
+.bigList {
+  list-style: none;
+  padding: 0;
+  margin: 0.3em 0 0;
+  display: grid;
+  gap: 0.55em;
+}
+
+.bigList li {
+  font-size: var(--deck-body);
+  line-height: 1.3;
+  color: var(--deck-ink-soft);
+  padding-left: 1.1em;
+  position: relative;
+}
+
+.bigList li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.42em;
+  width: 0.45em;
+  height: 0.45em;
+  border-radius: 50%;
+  background: var(--deck-blue);
+}
+
+.bigList strong {
+  color: var(--deck-ink);
+  font-weight: 700;
+}
+
+.pills {
+  list-style: none;
+  padding: 0;
+  margin: 0.8em 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.pills li {
+  background: var(--cl-pill-active-bg);
+  color: var(--deck-blue);
+  border-radius: 999px;
+  padding: 0.3em 0.9em;
+  font-size: var(--deck-body);
+  font-weight: 600;
+  font-family: var(--ifm-heading-font-family);
+  letter-spacing: -0.01em;
+}
+
+/* ---- Metrics (slide 8) -------------------------------------------------- */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  margin: 0.4em 0 0.6em;
+}
+
+.metric {
+  background: var(--cl-card-bg);
+  border: 1px solid var(--cl-card-border);
+  border-radius: 20px;
+  box-shadow: var(--cl-card-shadow);
+  padding: 28px 32px 32px;
+  display: grid;
+  gap: 6px;
+}
+
+.metricLabel {
+  font-family: var(--ifm-heading-font-family);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--deck-blue);
+}
+
+.metricValue {
+  font-family: var(--ifm-heading-font-family);
+  font-weight: 800;
+  font-size: clamp(30px, 3vw, 52px);
+  letter-spacing: -0.02em;
+  color: var(--deck-ink);
+  line-height: 1.05;
+}
+
+.metricArrow {
+  color: var(--deck-blue);
+}
+
+.metricNote {
+  font-size: clamp(20px, 1.4vw, 26px);
+  line-height: 1.3;
+  color: var(--deck-ink-soft);
+}
+
+/* ---- Commands (slide 9) ------------------------------------------------- */
+.commands {
+  list-style: none;
+  padding: 0;
+  margin: 0.3em 0 0;
+  display: grid;
+  gap: 18px;
+  counter-reset: none;
+}
+
+.commands li {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  align-items: center;
+  gap: 20px;
+  background: var(--cl-card-bg);
+  border: 1px solid var(--cl-card-border);
+  border-radius: 20px;
+  box-shadow: var(--cl-card-shadow);
+  padding: 22px 32px;
+}
+
+.cmdLabel {
+  font-family: var(--ifm-heading-font-family);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--deck-blue);
+}
+
+.commands code {
+  font-size: var(--deck-code);
+  line-height: 1.25;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--deck-ink);
+  word-break: break-word;
+}
+
+[data-theme='dark'] .commands code {
+  color: var(--ifm-color-primary-lightest);
+}
+
+/* ---- Links (slide 10) -------------------------------------------------- */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 0.8em;
+}
+
+.link,
+.linkPrimary,
+.link:visited,
+.linkPrimary:visited {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.35em 1em;
+  font-family: var(--ifm-heading-font-family);
+  font-weight: 700;
+  font-size: var(--deck-body);
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.linkPrimary,
+.linkPrimary:visited {
+  background: var(--deck-blue);
+  color: #fff;
+}
+
+.linkPrimary:hover {
+  background: var(--ifm-color-primary-dark);
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-2px);
+}
+
+.link,
+.link:visited {
+  border: 2px solid var(--cl-card-border);
+  color: var(--deck-ink);
+}
+
+.link:hover {
+  border-color: var(--deck-blue);
+  color: var(--deck-blue);
+  text-decoration: none;
+}
+
+/* ---- Diagrams ---------------------------------------------------------- */
+.diagram {
+  display: block;
+  width: 100%;
+  max-width: 1000px;
+  height: auto;
+  margin: 0.4em auto 0;
+  overflow: visible;
+}
+
+.dgBox {
+  fill: var(--cl-card-bg);
+  stroke: var(--cl-art-line);
+  stroke-width: 2;
+}
+
+.dgBoxPrimary {
+  fill: var(--cl-card-bg);
+  stroke: var(--deck-blue);
+  stroke-width: 3;
+}
+
+.dgBoxAccent {
+  fill: var(--cl-card-bg);
+  stroke: var(--deck-orange);
+  stroke-width: 3;
+}
+
+.dgBoxPrimaryFill {
+  fill: var(--deck-blue-soft);
+  stroke: var(--deck-blue);
+  stroke-width: 3;
+}
+
+.dgTag {
+  fill: var(--cl-art-fill);
+  stroke: var(--cl-art-line);
+  stroke-width: 1.5;
+}
+
+.dgTagAccent {
+  fill: var(--deck-orange-soft);
+  stroke: var(--deck-orange);
+  stroke-width: 2;
+}
+
+.dgText,
+.dgTextBold {
+  font-family: var(--ifm-heading-font-family);
+  font-weight: 700;
+  font-size: 26px;
+  fill: var(--deck-ink);
+}
+
+.dgTextBold {
+  font-weight: 800;
+}
+
+.dgSmall,
+.dgSmallBold {
+  font-family: var(--ifm-font-family-base);
+  font-weight: 500;
+  font-size: 20px;
+  fill: var(--deck-ink-soft);
+}
+
+.dgSmallBold {
+  font-weight: 700;
+  fill: var(--deck-ink);
+}
+
+.dgEdge {
+  stroke: var(--cl-art-line);
+  stroke-width: 2.5;
+  fill: none;
+}
+
+.dgEdgePrimary {
+  stroke: var(--deck-blue);
+  stroke-width: 3;
+  fill: none;
+}
+
+.dgEdgeAccent {
+  stroke: var(--deck-orange);
+  stroke-width: 3;
+  fill: none;
+}
+
+.dgArrowHead {
+  fill: var(--deck-blue);
+}
+
+.dgArrowHeadAccent {
+  fill: var(--deck-orange);
+}
+
+/* ---- Progress rail (right edge) ---------------------------------------- */
+.rail {
+  position: fixed;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: grid;
+  gap: 12px;
+}
+
+.dot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  color: var(--ifm-color-emphasis-600);
+  text-decoration: none;
+  padding: 2px;
+}
+
+.dotMark {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--cl-art-line);
+  transition:
+    background-color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.dotLabel {
+  font-size: 15px;
+  font-weight: 600;
+  font-family: var(--ifm-font-family-base);
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+  background: var(--cl-card-bg);
+  border: 1px solid var(--cl-card-border);
+  border-radius: 999px;
+  padding: 3px 12px;
+  white-space: nowrap;
+}
+
+.dotSeen .dotMark {
+  background: var(--deck-blue);
+  opacity: 0.55;
+}
+
+.dotActive {
+  color: var(--deck-blue);
+}
+
+.dotActive .dotMark {
+  background: var(--deck-blue);
+  transform: scale(1.5);
+}
+
+.dotActive .dotLabel,
+.dot:hover .dotLabel,
+.dot:focus-visible .dotLabel {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: none) {
+  .dotLabel {
+    display: none;
+  }
+}
+
+/* ---- Reveal animation -------------------------------------------------- */
+/* Hidden state exists only after JS adds `deck-anim`; static HTML / no-JS
+   shows every slide. Children stagger 0 / 120 / 240ms (capped). */
+.deckAnim .slide:not(.isVisible) > .inner > * {
+  opacity: 0;
+  transform: translateY(36px);
+}
+
+.deckAnim .slide > .inner > * {
+  transition:
+    opacity 700ms var(--deck-ease),
+    transform 700ms var(--deck-ease);
+  transition-delay: calc(min(var(--i, 0), 2) * 120ms);
+}
+
+.deckAnim .slide > .inner > :nth-child(2) {
+  --i: 1;
+}
+.deckAnim .slide > .inner > :nth-child(n + 3) {
+  --i: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deckAnim .slide:not(.isVisible) > .inner > *,
+  .deckAnim .slide > .inner > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .dot,
+  .dotMark,
+  .dotLabel {
+    transition: none;
+  }
+}
+
+/* ---- Mobile ----------------------------------------------------------- */
+@media (max-width: 996px) {
+  .slide {
+    padding: 88px 24px 64px;
+    align-items: flex-start;
+  }
+
+  .cards,
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .commands li {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .rail {
+    right: 6px;
+    gap: 10px;
+  }
+
+  .dotMark {
+    width: 9px;
+    height: 9px;
+  }
+}

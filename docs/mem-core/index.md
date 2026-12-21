@@ -107,6 +107,8 @@ would be a mechanical translation of interfaces, not a redesign.
   store, indexing, embedding providers, and models, subsystem by subsystem.
 - [Quick start](/docs/mem-core/quick-start) — install, ingest, recall, and
   source-code deep-dive pointers.
+- [Pitch deck](/docs/mem-core/deck) — the whole story in ten scroll-driven
+  slides: the problem, the solution, sharing, and the numbers behind it.
 
 ## Status
 

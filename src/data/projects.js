@@ -9,6 +9,8 @@ export const projects = [
       'A memory web for AI tools: local-first, verbatim storage, hybrid retrieval. SQLite stays canonical for text; vectors live single-copy in a Lance table.',
     link: '/docs/mem-core',
     linkLabel: 'Read the design story',
+    secondaryLink: '/docs/mem-core/deck',
+    secondaryLabel: 'Watch the pitch deck',
   },
   {
     id: 'loci',

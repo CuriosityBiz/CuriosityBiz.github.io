@@ -145,9 +145,16 @@ export default function HomepageProjects() {
             </div>
             <p className="cl-card-description">{project.description}</p>
             {!project.placeholder && (
-              <Link to={project.link} className="cl-card-link">
-                {project.linkLabel} →
-              </Link>
+              <div className={styles.cardLinks}>
+                <Link to={project.link} className="cl-card-link">
+                  {project.linkLabel} →
+                </Link>
+                {project.secondaryLink && (
+                  <Link to={project.secondaryLink} className="cl-card-link">
+                    {project.secondaryLabel} →
+                  </Link>
+                )}
+              </div>
             )}
             {Art && (
               <div className="cl-card-art">
