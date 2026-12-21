@@ -261,20 +261,33 @@ body {
   font-weight: 600;
   font-size: 0.95rem;
   color: var(--ifm-color-primary);
+  /* stay fully readable above the bleeding motif: raise above the art and
+     carry an opaque card-bg chip so motif lines never cut through the text */
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  background: var(--cl-card-bg);
+  border-radius: 8px;
+  padding: 3px 10px;
+  margin-left: -10px;
+  margin-bottom: -3px;
 }
 
 .cl-card-link:hover {
   text-decoration: none;
 }
 
-/* The illustrative SVG that overflows the card bottom edge */
+/* The illustrative SVG that overflows the card bottom edge.
+   Kept below card content (z-index 0) and nudged low so it only grazes
+   the link chip area instead of running through the text. */
 .cl-card-art {
   position: absolute;
   left: 50%;
   bottom: 0;
-  transform: translate(-50%, 42%);
+  transform: translate(-50%, 52%);
   width: 68%;
   max-width: 260px;
+  z-index: 0;
   pointer-events: none;
 }
 
