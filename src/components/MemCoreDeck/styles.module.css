@@ -45,7 +45,6 @@
   display: flex;
   align-items: center;
   padding: 96px clamp(24px, 6vw, 96px);
-  scroll-snap-align: start;
   scroll-margin-top: 60px;
   position: relative;
 }
@@ -677,15 +676,18 @@
 .slide.isVisible .clusterDot {
   animation: clusterDotIn 0.7s var(--deck-ease) both;
   animation-delay: calc(var(--cd, 0s) + var(--d, 0s));
+  will-change: transform, opacity;
 }
 
 .slide.isVisible .clusterEdge {
   animation: clusterEdgeIn 0.9s ease-out both;
   animation-delay: calc(var(--cd, 0s) + var(--d, 0s) + 0.1s);
+  will-change: opacity;
 }
 
 .slide.isVisible .clusterHold {
   animation: clusterBreathe 3.8s ease-in-out 1.2s infinite alternate;
+  will-change: transform;
 }
 
 @keyframes clusterDotIn {
@@ -836,6 +838,9 @@
     opacity 700ms var(--deck-ease),
     transform 700ms var(--deck-ease);
   transition-delay: calc(min(var(--i, 0), 2) * 120ms);
+  /* reveal slides run on the compositor (transform/opacity only), so the
+     scroll itself never has to re-paint them mid-flight */
+  will-change: transform, opacity;
 }
 
 .deckAnim .slide > .inner > :nth-child(2) {

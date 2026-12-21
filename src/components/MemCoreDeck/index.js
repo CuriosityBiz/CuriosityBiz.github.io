@@ -7,9 +7,12 @@ import styles from './styles.module.css';
 /**
  * mem-core pitch deck — Guy Kawasaki's 10-20-30 rule as a scroll-driven
  * vertical deck. Exactly 10 slides, each a full viewport; a slide reveals
- * itself (fade + translate-up, staggered children) when ~35% of it enters
- * the viewport. A progress rail on the right edge tracks the active slide.
- * No click controls: pure scroll, keyboard scrolling stays native.
+ * itself (fade + translate-up, staggered children) as it approaches the
+ * viewport (~12% of it inside, 10% above the bottom edge — reveal starts
+ * mid-scroll, not after the slide has come to rest). A progress rail on the
+ * right edge tracks the active slide. No click controls: pure momentum
+ * scroll (no scroll-snap — it made wheel scrolling lurch between 100vh
+ * slides and stuttered on touch), keyboard scrolling stays native.
  *
  * Every claim here is sourced from the mem-core repo (README.md,
  * docs/design.md, eval/RESULTS.md at commit c427bc5) and the loci repo.
@@ -361,9 +364,12 @@ export default function MemCoreDeck() {
   const slideRefs = useRef([]);
   const [active, setActive] = useState(0);
 
-  // Reveal: IntersectionObserver at ~0.35 toggles `is-visible` per slide.
-  // The `deck-anim` class is added only once JS runs, so a no-JS visitor
-  // (and the static HTML) sees every slide fully visible.
+  // Reveal: IntersectionObserver toggles `is-visible` once, as a slide
+  // approaches — rootMargin lifts the bottom edge 10% so a slide that has
+  // just peeked into view starts revealing; once visible it stays visible
+  // (scrolling back up never re-runs the animation). The `deck-anim` class
+  // is added only once JS runs, so a no-JS visitor (and the static HTML)
+  // sees every slide fully visible.
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
@@ -383,7 +389,7 @@ export default function MemCoreDeck() {
             }
           });
         },
-        {threshold: 0.35},
+        {threshold: 0.12, rootMargin: '0px 0px -10% 0px'},
       );
       slides.forEach((s) => io.observe(s));
       // eslint-disable-next-line consistent-return
@@ -393,16 +399,20 @@ export default function MemCoreDeck() {
   }, []);
 
   // Rail: the active dot follows whichever slide covers the viewport centre.
+  // The same observer pattern as the reveal — an IntersectionObserver with a
+  // fine threshold ladder fires whenever a slide's visible fraction crosses a
+  // step, and only then are the (10) rects read. No scroll listener, so no
+  // per-frame math while the user scrolls.
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
+    const slides = slideRefs.current;
+    if (!slides.length) return undefined;
+    const setActiveFromRects = () => {
       const centre = window.innerHeight / 2;
       let best = 0;
       let bestDist = Infinity;
-      slideRefs.current.forEach((s, i) => {
+      slides.forEach((s, i) => {
         const r = s.getBoundingClientRect();
         if (r.top <= centre && r.bottom >= centre) {
           best = i;
@@ -417,16 +427,15 @@ export default function MemCoreDeck() {
       });
       setActive(best);
     };
-    const onScroll = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, {passive: true});
-    window.addEventListener('resize', onScroll);
+    const io = new IntersectionObserver(setActiveFromRects, {
+      threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+    });
+    slides.forEach((s) => io.observe(s));
+    setActiveFromRects();
+    window.addEventListener('resize', setActiveFromRects);
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
+      io.disconnect();
+      window.removeEventListener('resize', setActiveFromRects);
     };
   }, []);
 

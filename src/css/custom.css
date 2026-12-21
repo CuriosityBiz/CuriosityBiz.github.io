@@ -335,8 +335,12 @@ body {
 /* ---------------------------------------------------------------------------
  * mem-core pitch deck (docs/mem-core/deck): the deck is full-viewport, so on
  * that one page the docs sidebar steps aside and the main column takes the
- * width. Proximity scroll-snap (never mandatory) so whole slides tend to
- * settle in view; keyboard scrolling stays native.
+ * width. Plain momentum scrolling — no scroll-snap on the root scroller:
+ * proximity snap between 100vh slides made wheel scrolling lurch (Chromium
+ * re-snaps to a slide boundary when the gesture rests) and fought touch
+ * momentum. Slides reveal via IntersectionObserver; keyboard scrolling stays
+ * native. Touch: keep the root scroller from chaining overscroll past the
+ * deck's ends so the page does not rubber-band mid-fling.
  * ------------------------------------------------------------------------- */
 [class*='docRoot']:has(.mem-core-deck) > aside.theme-doc-sidebar-container {
   display: none;
@@ -362,11 +366,5 @@ main.docMainContainer > .container:has(.mem-core-deck) {
 }
 
 html:has(.mem-core-deck) {
-  scroll-snap-type: y proximity;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html:has(.mem-core-deck) {
-    scroll-snap-type: none;
-  }
+  overscroll-behavior-y: contain;
 }
