@@ -6,18 +6,19 @@ import styles from './index.module.css';
 export default function Home() {
   return (
     <Layout
-      title="Fun side projects by 2 friends"
-      description="Curiosity Labs — fun side projects built by 2 friends. Just building stuff for fun.">
+      title="Fun side projects that work"
+      description="Curiosity Labs — fun, working side projects: a memory web for AI assistants and the little servers that hand it over.">
       <header className="cl-hero">
         <div className="container">
           <span className="cl-badge">Curiosity Labs</span>
           <h1 className="cl-hero-title">
-            Fun side projects by 2 friends.
+            Fun side projects that work.
           </h1>
           <p className="cl-hero-lede">
-            Just building stuff for fun — and writing it down so it stays
-            findable. Two shelves so far: a memory web for AI tools, and the
-            little server that hands it to them.
+            Built for fun first and use second: a memory web for AI
+            assistants, the little server that hands it over, and whatever
+            else turns out fun enough to finish. Everything written down so
+            it stays findable.
           </p>
           <div>
             <Link className="button button--cl-pill" to="/docs">
