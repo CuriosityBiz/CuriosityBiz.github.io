@@ -99,9 +99,7 @@ const STORAGE_LR = `flowchart LR
   subgraph SQL["SQLite — canonical"]
     direction TB
     M["memories<br/>verbatim text, no vector blob"]
-    T["topics"]
-    S["strands"]
-    F["FTS5 lexical index<br/>default engine"]
+    F["FTS5 lexical index<br/>default lexical engine<br/>+ topics · strands"]
   end
   subgraph LANCE["Lance table — derived, vector store of record"]
     direction TB
@@ -112,13 +110,13 @@ const STORAGE_LR = `flowchart LR
   M --> C
   V -->|"derive mirror"| VEC["vec0 index<br/>default vector engine"]
   C -->|"indexed by"| LF["Lance FTS<br/>opt-in engine"]
-  F -.-> M
   classDef blue fill:#eaf0ff,stroke:#2160fd,stroke-width:2px,color:#1b1f23
   classDef neutral fill:#f4f5f7,stroke:#c9ced6,stroke-width:1.5px,color:#595959
   classDef orange fill:#fdeae5,stroke:#f13e1b,stroke-width:1.5px,color:#1b1f23
   class V,C blue
   class VEC neutral
   class LF orange`;
+
 const STORAGE_TB = `flowchart TB
   TS["SQLite — canonical<br/>memories: verbatim text<br/>topics · strands · FTS5"]
   TS --> V["Lance table (derived)<br/>vector store of record<br/>vector column:<br/>only copy of vectors"]

@@ -157,7 +157,7 @@ const config = {
           clusterBkg: '#f4f5f7',
           clusterBorder: '#c9ced6',
           edgeLabelBackground: '#f9f9f9',
-          fontSize: 18,
+          fontSize: 21,
         },
         flowchart: {
           useMaxWidth: true,
