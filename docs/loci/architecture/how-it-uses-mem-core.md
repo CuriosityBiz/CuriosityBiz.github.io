@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 1
 title: How loci uses mem-core
 ---
 
@@ -49,4 +49,4 @@ indexes on every call. Cached objects are never closed after use —
 *Method of loci*: the classical mnemonic technique of walking through
 familiar places to find what you stored. Fitting, for a tool whose whole job
 is handing your stored memories to AI clients — see
-[mem-core](/docs/mem-core).
+[mem-core](/projects/mem-core).

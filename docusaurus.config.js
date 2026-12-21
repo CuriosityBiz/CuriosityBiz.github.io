@@ -31,6 +31,30 @@ const config = {
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
 
+  // /docs/** URLs from before the /projects reorg keep working (301).
+  plugins: [
+    [
+      '@docusaurus/plugin-client-redirects',
+      {
+        redirects: [
+          {
+            from: '/docs/loci/how-it-uses-mem-core',
+            to: '/projects/loci/architecture/how-it-uses-mem-core',
+          },
+        ],
+        createRedirects(path) {
+          if (
+            path.startsWith('/projects') &&
+            !path.startsWith('/projects/loci/architecture')
+          ) {
+            return [path.replace('/projects', '/docs')];
+          }
+          return [];
+        },
+      },
+    ],
+  ],
+
   themes: ['@docusaurus/theme-mermaid'],
   markdown: {
     mermaid: true,
@@ -50,6 +74,8 @@ const config = {
       /** @type {import('@docusaurus/preset-classic').Options} */
       ({
         docs: {
+          // Docs live under /projects (the projects catalog root).
+          routeBasePath: 'projects',
           sidebarPath: './sidebars.js',
           editUrl: 'https://github.com/CuriosityBiz/CuriosityBiz.github.io/edit/main/',
         },
@@ -101,7 +127,7 @@ const config = {
             type: 'docSidebar',
             sidebarId: 'showcaseSidebar',
             position: 'left',
-            label: 'Showcase',
+            label: 'Projects',
           },
           {
             href: 'https://github.com/CuriosityBiz',
@@ -114,15 +140,15 @@ const config = {
         style: 'dark',
         links: [
           {
-            title: 'Showcase',
+            title: 'Projects',
             items: [
               {
                 label: 'mem-core',
-                to: '/docs/mem-core',
+                to: '/projects/mem-core',
               },
               {
                 label: 'loci',
-                to: '/docs/loci',
+                to: '/projects/loci',
               },
             ],
           },

@@ -12,7 +12,7 @@ lives in the repo.
 
 The retrieval embedding model is **configuration, not a pin**: a preset
 table names model id, dim, token window, and query prefix, and switching is
-reconfigure + re-embed (see [Embedding providers](/docs/mem-core/architecture/embedding-providers)).
+reconfigure + re-embed (see [Embedding providers](/projects/mem-core/architecture/embedding-providers)).
 Phase 0 measured four candidates — all-MiniLM-L6-v2, snowflake-arctic-embed-m,
 mxbai-embed-large-v1 (current default), embeddinggemma-300m — and found
 rankings indistinguishable at n=61 while the **token window** mattered more

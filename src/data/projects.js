@@ -7,9 +7,9 @@ export const projects = [
     title: 'mem-core',
     description:
       'A memory web for AI tools: local-first, verbatim storage, hybrid retrieval. SQLite stays canonical for text; vectors live single-copy in a Lance table.',
-    link: '/docs/mem-core',
+    link: '/projects/mem-core',
     linkLabel: 'Read the design story',
-    secondaryLink: '/docs/mem-core/deck',
+    secondaryLink: '/projects/mem-core/deck',
     secondaryLabel: 'Watch the pitch deck',
   },
   {
@@ -17,7 +17,7 @@ export const projects = [
     title: 'loci',
     description:
       'An MCP server (fastmcp, stdio) that exposes mem-core to AI clients. Thin transport wrapper over the mem-core functional API — no business logic.',
-    link: '/docs/loci',
+    link: '/projects/loci',
     linkLabel: 'See what it does',
   },
   {

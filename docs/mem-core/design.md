@@ -115,4 +115,4 @@ adversarial review. Verdicts that shaped this design:
 
 The full evidence trail is
 [`eval/RESULTS.md`](https://github.com/CuriosityBiz/mem-core/blob/c427bc54dfca270a0b4a8b2d3aaadaf2a02550ad/eval/RESULTS.md)
-(append-only). More on how we decide: [Dev philosophy](/docs/mem-core/dev-philosophy).
+(append-only). More on how we decide: [Dev philosophy](/projects/mem-core/dev-philosophy).

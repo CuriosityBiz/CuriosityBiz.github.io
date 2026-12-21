@@ -18,7 +18,7 @@ export default function Home() {
             Built for fun first and use second.
           </p>
           <div>
-            <Link className="button button--cl-pill" to="/docs">
+            <Link className="button button--cl-pill" to="/projects">
               Browse the showcase
             </Link>
           </div>

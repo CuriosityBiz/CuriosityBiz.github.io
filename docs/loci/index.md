@@ -1,11 +1,11 @@
 ---
-sidebar_position: 1
+sidebar_position: 0
 title: loci
 ---
 
 # loci
 
-**An MCP server for [mem-core](/docs/mem-core) — one intended implementation
+**An MCP server for [mem-core](/projects/mem-core) — one intended implementation
 of the mem-core connector layer.**
 
 Named for the *method of loci*: a mnemonic walk through familiar places to
@@ -39,9 +39,9 @@ parameters:
 
 ## The docs
 
-- [Quick start](/docs/loci/quick-start) — install, run the MCP server,
+- [Quick start](/projects/loci/quick-start) — install, run the MCP server,
   connect a client, the tool list.
-- [How loci uses mem-core](/docs/loci/how-it-uses-mem-core) — the thin-wrapper
+- [How loci uses mem-core](/projects/loci/architecture/how-it-uses-mem-core) — the thin-wrapper
   architecture, layer by layer, with a diagram.
 
 A small process-level LRU cache (max 8 entries) keeps `(store, vector index,

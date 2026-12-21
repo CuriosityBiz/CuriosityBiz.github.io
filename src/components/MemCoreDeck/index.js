@@ -619,7 +619,7 @@ export default function MemCoreDeck() {
             <code>uv run --extra lancedb mem-core recall "why did we change session auth?" -p orion --explain</code>
           </li>
         </ol>
-        <Source href="/docs/mem-core/quick-start">mem-core quick start</Source>
+        <Source href="/projects/mem-core/quick-start">mem-core quick start</Source>
       </Slide>
 
       <Slide id="close" index={9} kicker="The close" className={styles.slideHero}>
@@ -633,13 +633,13 @@ export default function MemCoreDeck() {
           your AI client and it remembers.
         </p>
         <div className={styles.links}>
-          <Link className={styles.linkPrimary} to="/docs/mem-core">
+          <Link className={styles.linkPrimary} to="/projects/mem-core">
             Read the deep dive
           </Link>
           <Link className={styles.link} to={REPO_URL}>
             GitHub: mem-core
           </Link>
-          <Link className={styles.link} to="/docs/loci">
+          <Link className={styles.link} to="/projects/loci">
             loci, the MCP connector
           </Link>
         </div>

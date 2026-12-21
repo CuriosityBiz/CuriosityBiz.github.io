@@ -56,7 +56,7 @@ Nothing is summarized away. When a memory is written, the Storer chunks
 verbatim, assigns a provenance-derived topic, embeds, and appends — pure
 functions plus storage. LLMs appear nowhere in the write path; the only
 optional LLM anywhere is the eval harness's opt-in judge (see
-[Models](/docs/mem-core/architecture/models)).
+[Models](/projects/mem-core/architecture/models)).
 
 ## Bit-identity discipline
 

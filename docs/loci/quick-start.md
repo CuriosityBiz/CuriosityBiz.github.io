@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 1
 title: Quick start
 ---
 
@@ -56,4 +56,4 @@ one line each:
 
 For how these tools map onto mem-core's layers — and why there is no
 business logic here — see
-[How loci uses mem-core](/docs/loci/how-it-uses-mem-core).
+[How loci uses mem-core](/projects/loci/architecture/how-it-uses-mem-core).

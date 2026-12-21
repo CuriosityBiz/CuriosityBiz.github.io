@@ -1,5 +1,5 @@
 ---
-sidebar_position: 1
+sidebar_position: 0
 title: mem-core
 ---
 
@@ -99,15 +99,18 @@ would be a mechanical translation of interfaces, not a redesign.
 
 ## The docs
 
-- [Design](/docs/mem-core/design) — the design story, with diagrams: storage
-  split, retrieval flow, migrations, the eval-gated culture.
-- [Dev philosophy](/docs/mem-core/dev-philosophy) — measure then decide,
-  honest limits, ports-first, single-copy doctrine.
-- [Architecture](/docs/mem-core/architecture/vector-store) — the vector
-  store, indexing, embedding providers, and models, subsystem by subsystem.
-- [Quick start](/docs/mem-core/quick-start) — install, ingest, recall, and
+Read in this order:
+
+- [Quick start](/projects/mem-core/quick-start) — install, ingest, recall, and
   source-code deep-dive pointers.
-- [Pitch deck](/docs/mem-core/deck) — the whole story in ten scroll-driven
+- [Design](/projects/mem-core/design) — the design story, with diagrams: storage
+  split, retrieval flow, migrations, the eval-gated culture.
+- [Dev philosophy](/projects/mem-core/dev-philosophy) — measure then decide,
+  honest limits, ports-first, single-copy doctrine.
+- [Architecture](/projects/mem-core/architecture/vector-store) — the vector
+  store, indexing, embedding providers, models, and the [protocols](/projects/mem-core/architecture/protocols),
+  subsystem by subsystem.
+- [Pitch deck](/projects/mem-core/deck) — the whole story in ten scroll-driven
   slides: the problem, the solution, sharing, and the numbers behind it.
 
 ## Status
@@ -117,7 +120,7 @@ would be a mechanical translation of interfaces, not a redesign.
 - The LanceDB move (native FTS leg, wiring, evidence gate, single-copy
   embeddings) is merged on the `lancedb-move` branch; sqlite-vec + FTS5 remain
   the permanent default engines, with LanceDB selectable.
-- The MCP server lives in its own repo: **[loci](/docs/loci)**.
+- The MCP server lives in its own repo: **[loci](/projects/loci)**.
 - **Planned:** a repository split into `memory-core` (the library) and
   `memory-connectors` (protocol adapters); a Tauri desktop app with a
   retrieval inspector; and the eventual Rust port.

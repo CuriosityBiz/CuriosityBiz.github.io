@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 1
 title: Quick start
 ---
 
@@ -78,4 +78,4 @@ source code on GitHub. Start reading at the current tip:
 - [`src/mem_cli/cli.py`](https://github.com/CuriosityBiz/mem-core/blob/c427bc54dfca270a0b4a8b2d3aaadaf2a02550ad/src/mem_cli/cli.py) — the thin typer CLI
 
 To use it from an AI client instead of the shell, see
-[loci quick start](/docs/loci/quick-start).
+[loci quick start](/projects/loci/quick-start).
