@@ -11,7 +11,7 @@ import {themes as prismThemes} from 'prism-react-renderer';
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Curiosity Labs',
-  tagline: 'Fun side projects built by Anish and Bowen — just building stuff for fun.',
+  tagline: 'Fun side projects built by 2 friends — just building stuff for fun.',
   favicon: 'img/favicon.png',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
@@ -136,7 +136,7 @@ const config = {
             ],
           },
         ],
-        copyright: `Built for fun by Anish and Bowen © ${new Date().getFullYear()}. Built with Docusaurus.`,
+        copyright: `Built for fun by 2 friends © ${new Date().getFullYear()}. Built with Docusaurus.`,
       },
       prism: {
         theme: prismThemes.github,
