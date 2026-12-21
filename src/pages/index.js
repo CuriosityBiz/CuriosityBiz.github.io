@@ -6,13 +6,13 @@ import styles from './index.module.css';
 export default function Home() {
   return (
     <Layout
-      title="Fun side projects by Anish and Bowen"
-      description="Curiosity Labs — fun side projects built by Anish and Bowen. Just building stuff for fun.">
+      title="Fun side projects by 2 friends"
+      description="Curiosity Labs — fun side projects built by 2 friends. Just building stuff for fun.">
       <header className="cl-hero">
         <div className="container">
           <span className="cl-badge">Curiosity Labs</span>
           <h1 className="cl-hero-title">
-            Fun side projects by Anish and Bowen.
+            Fun side projects by 2 friends.
           </h1>
           <p className="cl-hero-lede">
             Just building stuff for fun — and writing it down so it stays

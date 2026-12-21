@@ -5,7 +5,7 @@ title: The showcase
 
 # The showcase
 
-Fun side projects built by [Anish and Bowen](https://github.com/CuriosityBiz).
+Fun side projects built by [2 friends](https://github.com/CuriosityBiz).
 Each project gets a short, honest write-up: what it is, why it exists, and where
 it stands today. Claims you can't verify don't make it here — future work is
 labeled **planned**.
