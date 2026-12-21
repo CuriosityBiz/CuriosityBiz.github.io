@@ -14,12 +14,29 @@
   --deck-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --deck-blue: #2160fd;
   --deck-blue-soft: rgba(33, 96, 253, 0.12);
+  /* text/line tokens: the brand blue and orange read too dark on the dark
+     page, so text uses the site's lightened dark-mode primaries there */
+  --deck-blue-text: #2160fd;
+  --deck-orange-text: #d93414; /* the slide number: #f13e1b is only 3.7:1 here */
   --deck-orange: #f13e1b;
   --deck-orange-soft: rgba(241, 62, 27, 0.12);
   --deck-ink: var(--ifm-heading-color);
   --deck-ink-soft: var(--ifm-color-emphasis-700);
+  /* memory-cluster layer, tuned per colour mode */
+  --deck-dot-opacity: 0.8;
+  --deck-edge-opacity: 0.32;
+  --deck-dot-glow: none;
+  --deck-soft-blue: #4d7efd;
   position: relative;
   width: 100%;
+}
+
+:global([data-theme='dark']) .deckRoot {
+  --deck-blue-text: #6b9aff;
+  --deck-orange-text: #f67d65;
+  --deck-dot-opacity: 0.95;
+  --deck-edge-opacity: 0.5;
+  --deck-dot-glow: drop-shadow(0 0 6px rgba(77, 126, 253, 0.45));
 }
 
 /* ---- Slides ------------------------------------------------------------ */
@@ -38,6 +55,8 @@
 }
 
 .inner {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
@@ -56,11 +75,11 @@
 }
 
 .number {
-  color: var(--deck-orange); /* rare orange: the slide number only */
+  color: var(--deck-orange-text); /* rare orange: the slide number only */
 }
 
 .kicker {
-  color: var(--deck-blue);
+  color: var(--deck-blue-text);
 }
 
 /* Diagram slides: tighter headline + smaller diagram so the slide fits a
@@ -75,6 +94,13 @@
 
 .slideDiagram .diagram {
   max-width: 760px;
+}
+
+/* phone sharing diagram: 400-unit viewBox, near 1:1 so 26px labels stay ~22px */
+.slideDiagram .diagramPhone {
+  max-width: 440px;
+  margin-left: 0;
+  margin-right: 0;
 }
 
 .slideDiagram .pillsCompact {
@@ -120,7 +146,7 @@
 
 .heroWord {
   font-size: var(--deck-head-xl);
-  color: var(--deck-blue);
+  color: var(--deck-blue-text);
   margin-bottom: 0.15em;
 }
 
@@ -174,7 +200,7 @@
   font-family: var(--ifm-heading-font-family);
   font-weight: 800;
   font-size: 24px;
-  color: var(--deck-blue);
+  color: var(--deck-blue-text);
   margin-bottom: 8px;
 }
 
@@ -237,7 +263,7 @@
 
 .pills li {
   background: var(--cl-pill-active-bg);
-  color: var(--deck-blue);
+  color: var(--deck-blue-text);
   border-radius: 999px;
   padding: 0.3em 0.9em;
   font-size: var(--deck-body);
@@ -270,7 +296,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--deck-blue);
+  color: var(--deck-blue-text);
 }
 
 .metricValue {
@@ -283,7 +309,7 @@
 }
 
 .metricArrow {
-  color: var(--deck-blue);
+  color: var(--deck-blue-text);
 }
 
 .metricNote {
@@ -320,7 +346,7 @@
   font-size: 22px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--deck-blue);
+  color: var(--deck-blue-text);
 }
 
 .commands code {
@@ -382,8 +408,8 @@
 }
 
 .link:hover {
-  border-color: var(--deck-blue);
-  color: var(--deck-blue);
+  border-color: var(--deck-blue-text);
+  color: var(--deck-blue-text);
   text-decoration: none;
 }
 
@@ -419,6 +445,34 @@
   fill: var(--deck-blue-soft);
   stroke: var(--deck-blue);
   stroke-width: 3;
+}
+
+:global([data-theme='dark']) .dgBoxPrimaryFill,
+:global([data-theme='dark']) .dgBoxPrimary {
+  fill: rgba(33, 96, 253, 0.2);
+  stroke: var(--deck-blue-text);
+}
+
+:global([data-theme='dark']) .dgEdgePrimary,
+:global([data-theme='dark']) .dgArrowHead {
+  stroke: var(--deck-blue-text);
+}
+
+:global([data-theme='dark']) .dgArrowHead {
+  stroke: none;
+  fill: var(--deck-blue-text);
+}
+
+:global([data-theme='dark']) .dgBoxAccent {
+  stroke: var(--deck-orange-text);
+}
+
+:global([data-theme='dark']) .dgEdgeAccent {
+  stroke: var(--deck-orange-text);
+}
+
+:global([data-theme='dark']) .dgArrowHeadAccent {
+  fill: var(--deck-orange-text);
 }
 
 .dgTag {
@@ -516,56 +570,160 @@
   margin: 0.6em auto 0;
 }
 
-.engineStrip strong {
-  color: var(--deck-blue);
+/* mermaid edge labels: dark page, light text, same palette as the nodes */
+.mermaid :global(.edgeLabel) {
+  color: inherit;
 }
 
-/* ---- Memory clusters (slide 2, decorative) ------------------------------- */
-.clusterPanel {
-  margin-top: 0.6em;
-  border-radius: 20px;
-  background: #16181d;
-  border: 1px solid rgba(249, 249, 249, 0.12);
-  padding: 12px 16px;
+.mermaid :global(.edgeLabel rect),
+.mermaid :global(.edgeLabel path) {
+  opacity: 1;
+}
+
+.engineStrip strong {
+  color: var(--deck-blue-text);
+}
+
+/* ---- Memory clusters (slide 3, full-bleed background layer) ------------- */
+/* The layer is the slide's own box (inset 0, z-index 0); the slide content
+   (.inner) sits above it at z-index 1. A soft mask dims the dots where the
+   copy sits so text stays readable without a boxed panel. */
+.clusterLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.38) 0%,
+    rgba(0, 0, 0, 0.5) 28%,
+    rgba(0, 0, 0, 0.88) 52%,
+    #000 66%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.38) 0%,
+    rgba(0, 0, 0, 0.5) 28%,
+    rgba(0, 0, 0, 0.88) 52%,
+    #000 66%
+  );
 }
 
 .clusterSvg {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 240px;
+  height: 100%;
 }
 
-.clusterDot {
-  opacity: 1;
-  transition: opacity 0.6s ease;
-}
-
+.cluster,
 .dot_blue {
-  fill: #4d7efd;
+  color: var(--deck-soft-blue);
 }
 
 .dot_mauve {
-  fill: #9b86d9;
+  color: #9b86d9;
 }
 
 .dot_orange {
-  fill: #f13e1b;
+  color: var(--deck-orange);
 }
 
-/* the forgetting cluster dissolves once its slide is on screen; staggered */
-.slide.isVisible .dotFading {
-  animation: dissolve 3.2s ease-in-out infinite alternate;
-  animation-delay: var(--d, 0s);
+.clusterFaint {
+  opacity: 0.45;
 }
 
-@keyframes dissolve {
-  0% {
-    opacity: 0.95;
+.clusterEdge {
+  stroke: currentColor;
+  stroke-width: 1.2;
+  fill: none;
+  opacity: var(--deck-edge-opacity);
+}
+
+.clusterDot {
+  fill: currentColor;
+  opacity: var(--deck-dot-opacity);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+:global([data-theme='dark']) .clusterDot {
+  filter: var(--deck-dot-glow);
+}
+
+/* Once slide 3 is on screen the web assembles (dots pop in, edges draw),
+   then holds; the orange cluster breathes gently instead of dissolving. */
+.slide.isVisible .clusterDot {
+  animation: clusterDotIn 0.7s var(--deck-ease) both;
+  animation-delay: calc(var(--cd, 0s) + var(--d, 0s));
+}
+
+.slide.isVisible .clusterEdge {
+  animation: clusterEdgeIn 0.9s ease-out both;
+  animation-delay: calc(var(--cd, 0s) + var(--d, 0s) + 0.1s);
+}
+
+.slide.isVisible .clusterHold {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: clusterBreathe 3.8s ease-in-out 1.2s infinite alternate;
+}
+
+@keyframes clusterDotIn {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
   }
-  100% {
-    opacity: 0.08;
+  60% {
+    opacity: calc(var(--deck-dot-opacity) * 1.25);
+    transform: scale(1.25);
+  }
+  to {
+    opacity: var(--deck-dot-opacity);
+    transform: scale(1);
+  }
+}
+
+@keyframes clusterEdgeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: var(--deck-edge-opacity);
+  }
+}
+
+@keyframes clusterBreathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+
+/* Phones: the layout stacks (clusters above and below the copy), so the
+   soft zone becomes a horizontal band across the middle of the slide. */
+@media (max-width: 700px) {
+  .clusterLayer {
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      #000 0%,
+      #000 16%,
+      rgba(0, 0, 0, 0.35) 38%,
+      rgba(0, 0, 0, 0.35) 62%,
+      #000 84%
+    );
+    mask-image: linear-gradient(
+      180deg,
+      #000 0%,
+      #000 16%,
+      rgba(0, 0, 0, 0.35) 38%,
+      rgba(0, 0, 0, 0.35) 62%,
+      #000 84%
+    );
   }
 }
 
@@ -618,16 +776,16 @@
 }
 
 .dotSeen .dotMark {
-  background: var(--deck-blue);
+  background: var(--deck-blue-text);
   opacity: 0.55;
 }
 
 .dotActive {
-  color: var(--deck-blue);
+  color: var(--deck-blue-text);
 }
 
 .dotActive .dotMark {
-  background: var(--deck-blue);
+  background: var(--deck-blue-text);
   transform: scale(1.5);
 }
 
@@ -667,10 +825,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .deckRoot .slide .dotFading,
-  .deckRoot .slide.isVisible .dotFading {
+  .deckRoot .slide .clusterDot,
+  .deckRoot .slide .clusterEdge,
+  .deckRoot .slide.isVisible .clusterDot,
+  .deckRoot .slide.isVisible .clusterEdge,
+  .deckRoot .slide.isVisible .clusterHold {
     animation: none;
-    opacity: 0.4;
+    opacity: var(--deck-dot-opacity);
+    transform: none;
+  }
+
+  .deckRoot .slide.isVisible .clusterEdge {
+    opacity: var(--deck-edge-opacity);
   }
 
   .deckAnim .slide:not(.isVisible) > .inner > *,

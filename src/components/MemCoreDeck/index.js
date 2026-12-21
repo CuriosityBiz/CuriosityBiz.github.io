@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import Link from '@docusaurus/Link';
+import {useColorMode} from '@docusaurus/theme-common';
 import Mermaid from '@theme/Mermaid';
 import styles from './styles.module.css';
 
@@ -72,12 +73,10 @@ const RETRIEVAL_LR = `flowchart LR
   L --> R
   R --> H["top-k hits"]
   R -.-> X["explanation record<br/>both leg lists<br/>fused order"]
-  classDef blue fill:#eaf0ff,stroke:#2160fd,stroke-width:2px,color:#1b1f23
-  classDef orange fill:#fdeae5,stroke:#f13e1b,stroke-width:2px,color:#1b1f23
-  classDef neutral fill:#f4f5f7,stroke:#c9ced6,stroke-width:1.5px,color:#595959
   class V,E blue
   class L orange
-  class X neutral`;
+  class X neutral
+`;
 const RETRIEVAL_TB = `flowchart TB
   Q["your question"] --> E["embed query"]
   E --> V["vector leg<br/>exact kNN<br/>2× top-k"]
@@ -86,12 +85,10 @@ const RETRIEVAL_TB = `flowchart TB
   L --> R
   R --> H["top-k hits"]
   R -.-> X["explanation record<br/>both leg lists<br/>fused order"]
-  classDef blue fill:#eaf0ff,stroke:#2160fd,stroke-width:2px,color:#1b1f23
-  classDef orange fill:#fdeae5,stroke:#f13e1b,stroke-width:2px,color:#1b1f23
-  classDef neutral fill:#f4f5f7,stroke:#c9ced6,stroke-width:1.5px,color:#595959
   class V,E blue
   class L orange
-  class X neutral`;
+  class X neutral
+`;
 
 /* Slide 5 — the storage split (mermaid): SQLite canonical, Lance derived and
    the vector store of record; default engines sqlite-vec + FTS5, LanceDB opt-in. */
@@ -106,16 +103,14 @@ const STORAGE_LR = `flowchart LR
     V["vector column<br/>the only copy of every vector"]
     C["content column"]
   end
-  M -->|"republish text + metadata"| V
+  M -->|"republish<br/>text + metadata"| V
   M --> C
   V -->|"derive mirror"| VEC["vec0 index<br/>default vector engine"]
   C -->|"indexed by"| LF["Lance FTS<br/>opt-in engine"]
-  classDef blue fill:#eaf0ff,stroke:#2160fd,stroke-width:2px,color:#1b1f23
-  classDef neutral fill:#f4f5f7,stroke:#c9ced6,stroke-width:1.5px,color:#595959
-  classDef orange fill:#fdeae5,stroke:#f13e1b,stroke-width:1.5px,color:#1b1f23
   class V,C blue
   class VEC neutral
-  class LF orange`;
+  class LF orange
+`;
 
 const STORAGE_TB = `flowchart TB
   TS["SQLite — canonical<br/>memories: verbatim text<br/>topics · strands · FTS5"]
@@ -123,17 +118,37 @@ const STORAGE_TB = `flowchart TB
   V --- C["content column<br/>(same Lance table)"]
   V --> VEC["vec0 index<br/>default engine"]
   C --> LF["Lance FTS<br/>opt-in engine"]
-  classDef blue fill:#eaf0ff,stroke:#2160fd,stroke-width:2px,color:#1b1f23
-  classDef neutral fill:#f4f5f7,stroke:#c9ced6,stroke-width:1.5px,color:#595959
-  classDef orange fill:#fdeae5,stroke:#f13e1b,stroke-width:1.5px,color:#1b1f23
   class V,C blue
   class VEC neutral
-  class LF orange`;
+  class LF orange
+`;
 
 
+/* ---- Mermaid, per colour mode ------------------------------------------ */
+/* The site config carries the shared base theme (fonts, spacing, sizes).
+   Node colours ride on an init directive in the diagram text, so dark mode
+   is drawn in dark colours by construction: no light fills to patch. */
+const NODE_CLASSES = {
+  light: `
+  classDef blue fill:#eaf0ff,stroke:#2160fd,stroke-width:2px,color:#1b1f23
+  classDef orange fill:#fdeae5,stroke:#f13e1b,stroke-width:2px,color:#1b1f23
+  classDef neutral fill:#f4f5f7,stroke:#c9ced6,stroke-width:1.5px,color:#595959`,
+  dark: `
+  classDef blue fill:#1c2c52,stroke:#6b9aff,stroke-width:2px,color:#f0f3f8
+  classDef orange fill:#3d211b,stroke:#f67d65,stroke-width:2px,color:#fbe6e0
+  classDef neutral fill:#2a2b2f,stroke:#5a5f68,stroke-width:1.5px,color:#c9ced6`,
+};
+const MERMAID_INIT = {
+  light: `%%{init: {'theme':'base','themeVariables':{'lineColor':'#8a94a6','edgeLabelBackground':'#f9f9f9','clusterBkg':'#f4f5f7','clusterBorder':'#c9ced6','fontSize':21}}}%%
+`,
+  dark: `%%{init: {'theme':'base','themeVariables':{'lineColor':'#7d8590','edgeLabelBackground':'#202124','primaryColor':'#1c2c52','primaryTextColor':'#f0f3f8','clusterBkg':'#1d1f24','clusterBorder':'#5a5f68','fontSize':21}}}%%
+`,
+};
 
-
-
+function mermaidText(text, dark) {
+  const mode = dark ? 'dark' : 'light';
+  return MERMAID_INIT[mode] + text + NODE_CLASSES[mode];
+}
 
 function useNarrow() {
   const [narrow, setNarrow] = useState(false);
@@ -149,97 +164,195 @@ function useNarrow() {
 
 function MermaidDiagram({wide, narrow, label}) {
   const isNarrow = useNarrow();
-  const text = isNarrow ? narrow : wide;
+  const {colorMode} = useColorMode();
+  const dark = colorMode === 'dark';
   return (
-    <div className={styles.mermaid} role="img" aria-label={label} data-mermaid={isNarrow ? 'tb' : 'lr'}>
-      <Mermaid value={text} />
+    <div
+      className={styles.mermaid}
+      role="img"
+      aria-label={label}
+      data-mermaid={isNarrow ? 'tb' : 'lr'}
+      data-mode={dark ? 'dark' : 'light'}>
+      <Mermaid value={mermaidText(isNarrow ? narrow : wide, dark)} />
     </div>
   );
 }
 
-/* Slide 2 — memory clusters (decorative): two topic clusters stay lit, the
-   third dissolves. ~20 dots, fixed viewBox positions, no false precision. */
-const CLUSTERS = [
-  {cls: 'blue', cx: 150, cy: 120, r: 58, n: 8},
-  {cls: 'mauve', cx: 400, cy: 110, r: 62, n: 8},
-  {cls: 'orange fading', cx: 650, cy: 125, r: 36, n: 5},
+/* Slide 3 — memory clusters (decorative, full-bleed background). Topic
+   clusters as small webs of dots: on the solution slide they assemble and
+   hold. The orange cluster is fully present and breathes: the memory web
+   survives the session. Two fixed layouts (wide / phone) so the dots cover
+   the whole slide either way; deterministic positions, no RNG. */
+const CLUSTERS_WIDE = [
+  {cls: 'blue', cx: 975, cy: 190, r: 110, n: 10},
+  {cls: 'mauve', cx: 1060, cy: 660, r: 100, n: 9},
+  {cls: 'orange', cx: 760, cy: 870, r: 80, n: 8, hold: true},
+  {cls: 'mauve', faint: true, cx: 120, cy: 90, r: 55, n: 4},
+  {cls: 'blue', faint: true, cx: 40, cy: 800, r: 55, n: 4},
 ];
-const DOTS = CLUSTERS.flatMap((c) =>
-  Array.from({length: c.n}, (_, i) => {
-    // deterministic "scattered" offsets inside the cluster radius (no RNG)
+/* viewBox 1200×1000 ≈ the slide's own aspect in the docs layout (1.2);
+   `slice` then only trims a little on wider or taller viewports */
+const CLUSTERS_PHONE = [
+  {cls: 'mauve', cx: 80, cy: 60, r: 60, n: 7},
+  {cls: 'blue', cx: 320, cy: 130, r: 60, n: 8},
+  {cls: 'orange', cx: 250, cy: 800, r: 90, n: 8, hold: true},
+  {cls: 'blue', faint: true, cx: 60, cy: 760, r: 55, n: 4},
+];
+
+function clusterDots(c) {
+  return Array.from({length: c.n}, (_, i) => {
+    // deterministic "scattered" offsets inside the cluster radius
     const a = (i * 2.39996 + c.cx) % (Math.PI * 2);
-    const d = c.r * (0.25 + ((i * 37) % 7) / 9);
+    const d = c.r * (0.3 + ((i * 37) % 7) / 9);
     return {
-      key: `${c.cx}-${i}`,
-      cls: c.cls,
       x: Math.round(c.cx + Math.cos(a) * d),
       y: Math.round(c.cy + Math.sin(a) * d * 0.8),
-      r: 3.5 + ((i * 7) % 3),
+      r: 4 + ((i * 7) % 3) * 1.5,
+      d: (i % 5) * 0.12,
     };
-  }),
-);
+  });
+}
 
 function MemoryClusters() {
+  const isNarrow = useNarrow();
+  const clusters = isNarrow ? CLUSTERS_PHONE : CLUSTERS_WIDE;
   return (
-    <div className={styles.clusterPanel} aria-hidden="true">
-      <svg className={styles.clusterSvg} viewBox="0 0 800 250" focusable="false">
-        {DOTS.map((d, i) => (
-          <circle
-            key={d.key}
-            className={`${styles.clusterDot} ${styles[`dot_${d.cls.split(' ')[0]}`]} ${
-              d.cls.includes('fading') ? styles.dotFading : ''
-            }`}
-            cx={d.x}
-            cy={d.y}
-            r={d.r}
-            style={{'--d': `${(i % 5) * 0.35}s`}}
-          />
-        ))}
+    <div className={styles.clusterLayer} data-clusters aria-hidden="true">
+      <svg
+        className={styles.clusterSvg}
+        viewBox={isNarrow ? '0 0 390 860' : '0 0 1200 1000'}
+        preserveAspectRatio="xMidYMid slice"
+        focusable="false">
+        {clusters.map((c, ci) => {
+          const dots = clusterDots(c);
+          const tone = styles[`dot_${c.cls}`];
+          return (
+            <g
+              key={ci}
+              className={`${styles.cluster} ${c.hold ? styles.clusterHold : ''} ${
+                c.faint ? styles.clusterFaint : ''
+              } ${tone}`}
+              style={{'--cd': `${ci * 0.12}s`}}>
+              {/* the web: every dot links to its cluster hub */}
+              {dots.map((d, i) => (
+                <line
+                  key={`l${i}`}
+                  className={styles.clusterEdge}
+                  x1={d.x}
+                  y1={d.y}
+                  x2={c.cx}
+                  y2={c.cy}
+                  style={{'--d': `${d.d}s`}}
+                />
+              ))}
+              {dots.map((d, i) => (
+                <circle
+                  key={i}
+                  className={styles.clusterDot}
+                  cx={d.x}
+                  cy={d.y}
+                  r={d.r}
+                  style={{'--d': `${d.d}s`}}
+                />
+              ))}
+              <circle
+                className={`${styles.clusterDot} ${styles.clusterHub}`}
+                cx={c.cx}
+                cy={c.cy}
+                r={c.hold ? 9 : 6.5}
+                style={{'--d': '0s'}}
+              />
+            </g>
+          );
+        })}
       </svg>
     </div>
   );
 }
 
-/* Slide 7 — sharing: members ↔ shared memory space over any git remote. */
+/* Slide 7 — sharing: members ↔ shared memory space over any git remote.
+   Wide: a ring around the centre. Phone: a two-by-two of members around a
+   taller centre so the labels stay >= 16px at 390px. */
 function SharingDiagram() {
+  const isNarrow = useNarrow();
+  const members = isNarrow
+    ? [
+        {x: 12, y: 30, w: 178, h: 74, label: 'you'},
+        {x: 210, y: 30, w: 178, h: 74, label: 'a friend'},
+        {x: 12, y: 316, w: 178, h: 74, label: 'teammate'},
+        {x: 210, y: 316, w: 178, h: 74, label: 'whole company'},
+      ]
+    : [
+        {x: 30, y: 40, w: 200, h: 80, label: 'you'},
+        {x: 670, y: 40, w: 200, h: 80, label: 'a friend'},
+        {x: 30, y: 280, w: 200, h: 80, label: 'teammate'},
+        {x: 650, y: 280, w: 230, h: 80, label: 'whole company'},
+      ];
+  const centre = isNarrow
+    ? {x: 60, y: 170, w: 280, h: 100, top: 170, bottom: 270, left: 60, right: 340}
+    : {x: 260, y: 140, w: 380, h: 120, top: 140, bottom: 260, left: 260, right: 640};
+  // edge endpoints: member edge → centre edge, per member position
+  const edge = (m) => {
+    if (isNarrow) {
+      return m.y < 200
+        ? [[m.x + m.w / 2, m.y + m.h, centre.x + (m.x < 200 ? 90 : 190), centre.top]]
+        : [[m.x + m.w / 2, m.y, centre.x + (m.x < 200 ? 90 : 190), centre.bottom]];
+    }
+    return m.y < 200
+      ? m.x < 400
+        ? [[m.x + m.w, m.y + m.h / 2, centre.left, 170]]
+        : [[m.x, m.y + m.h / 2, centre.right, 170]]
+      : m.x < 400
+        ? [[m.x + m.w, m.y + m.h / 2, centre.left, 230]]
+        : [[m.x, m.y + m.h / 2, centre.right, 230]];
+  };
   return (
     <svg
-      className={styles.diagram}
-      viewBox="0 30 900 340"
+      className={`${styles.diagram} ${isNarrow ? styles.diagramPhone : ''}`}
+      viewBox={isNarrow ? '0 0 400 420' : '0 30 900 340'}
       role="img"
       aria-label="You, a teammate, a friend and a whole company each keep a full local store and sync it both ways with a shared memory space over any git remote">
       <ArrowMarkers />
-      {/* center */}
-      <rect className={styles.dgBoxPrimaryFill} x="260" y="140" width="380" height="120" rx="20" />
-      <text className={styles.dgTextBold} x="450" y="190" textAnchor="middle">
-        <tspan x="450" dy="0">shared memory space</tspan>
-        <tspan x="450" dy="34" className={styles.dgSmallBold}>any git remote</tspan>
+      <rect className={styles.dgBoxPrimaryFill} x={centre.x} y={centre.y} width={centre.w} height={centre.h} rx="20" />
+      <text className={styles.dgTextBold} x={centre.x + centre.w / 2} y={centre.y + 50} textAnchor="middle">
+        <tspan x={centre.x + centre.w / 2} dy="0">shared memory space</tspan>
+        <tspan x={centre.x + centre.w / 2} dy="34" className={styles.dgSmallBold}>any git remote</tspan>
       </text>
-      {/* members */}
-      <rect className={styles.dgBox} x="30" y="40" width="200" height="80" rx="18" />
-      <text className={styles.dgText} x="130" y="88" textAnchor="middle">you</text>
-      <rect className={styles.dgBox} x="30" y="280" width="200" height="80" rx="18" />
-      <text className={styles.dgText} x="130" y="328" textAnchor="middle">teammate</text>
-      <rect className={styles.dgBox} x="670" y="40" width="200" height="80" rx="18" />
-      <text className={styles.dgText} x="770" y="88" textAnchor="middle">a friend</text>
-      <rect className={styles.dgBox} x="650" y="280" width="230" height="80" rx="18" />
-      <text className={styles.dgText} x="765" y="328" textAnchor="middle">whole company</text>
-      {/* two-way edges */}
-      <line className={styles.dgEdgePrimary} x1="230" y1="90" x2="260" y2="170" markerStart="url(#deck-arrow)" markerEnd="url(#deck-arrow)" />
-      <line className={styles.dgEdgePrimary} x1="230" y1="310" x2="260" y2="230" markerStart="url(#deck-arrow)" markerEnd="url(#deck-arrow)" />
-      <line className={styles.dgEdgePrimary} x1="670" y1="90" x2="640" y2="170" markerStart="url(#deck-arrow)" markerEnd="url(#deck-arrow)" />
-      <line className={styles.dgEdgePrimary} x1="650" y1="310" x2="640" y2="230" markerStart="url(#deck-arrow)" markerEnd="url(#deck-arrow)" />
+      {members.map((m) => (
+        <g key={m.label}>
+          <rect className={styles.dgBox} x={m.x} y={m.y} width={m.w} height={m.h} rx="18" />
+          <text className={styles.dgText} x={m.x + m.w / 2} y={m.y + m.h / 2 + 9} textAnchor="middle">
+            {m.label}
+          </text>
+        </g>
+      ))}
+      {members.map((m, i) => {
+        const [[x1, y1, x2, y2]] = edge(m);
+        return (
+          <line
+            key={`e${i}`}
+            className={styles.dgEdgePrimary}
+            x1={x1}
+            y1={y1}
+            x2={x2}
+            y2={y2}
+            markerStart="url(#deck-arrow)"
+            markerEnd="url(#deck-arrow)"
+          />
+        );
+      })}
     </svg>
   );
 }
 
-function Slide({id, index, kicker, children, className}) {
+function Slide({id, index, kicker, children, className, background}) {
   return (
     <section
       id={`slide-${index + 1}-${id}`}
       data-slide={index + 1}
       className={`${styles.slide} ${className ?? ''}`}
       aria-label={`Slide ${index + 1}: ${SLIDES[index].label}`}>
+      {background}
       <div className={styles.inner}>
         <div className={styles.meta}>
           <span className={styles.number}>{String(index + 1).padStart(2, '0')}</span>
@@ -395,10 +508,14 @@ export default function MemCoreDeck() {
             </p>
           </div>
         </div>
-        <MemoryClusters />
       </Slide>
 
-      <Slide id="solution" index={2} kicker="The solution" className={styles.slideHero}>
+      <Slide
+        id="solution"
+        index={2}
+        kicker="The solution"
+        className={styles.slideHero}
+        background={<MemoryClusters />}>
         <p className={styles.heroWord}>mem-core</p>
         <h2 className={styles.headline}>A local-first, durable memory store for AI assistants.</h2>
         <ul className={styles.pills}>
