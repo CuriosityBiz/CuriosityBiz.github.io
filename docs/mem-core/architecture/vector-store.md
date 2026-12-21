@@ -3,16 +3,35 @@ sidebar_position: 1
 title: Vector store
 ---
 
-# Vector store (the Lance table)
+# Vector store (the store of record)
 
-The Lance table is the **vector store of record** — the only place stored
-vectors live. Source of truth for the design:
+Where the stored vectors live is a config axis — `vector_index.store`:
+`sqlite` (shipped default) or `lance` (opt-in) — chosen **independently of
+the engines** (`vector_index.backend`, `lexical_index.backend`). Source of
+truth for the design:
 [`src/mem_core/vector/lancedb_index.py`](https://github.com/CuriosityBiz/mem-core/blob/c427bc54dfca270a0b4a8b2d3aaadaf2a02550ad/src/mem_core/vector/lancedb_index.py).
+
+- **`store: sqlite` (the default).** The vec0 `memories_vec` virtual table **IS
+  the vector store of record** — vectors live in SQLite, search reads it
+  directly, and the all-SQLite default needs **no `lancedb` extra**.
+- **`store: lance` (opt-in).** The Lance table is the vector store of record
+  (the `lancedb` extra is required), and the sqlite-vec engine derives its
+  vec0 mirror from it (single-copy embeddings).
+
+**A switch never loses a vector.** The store switch is copy-first in both
+directions: rows the target store does not carry yet are published from the
+source — `iter_vec0_vectors` feeds the sqlite → lance leg,
+`iter_lance_vectors` brings Lance-only rows home on the lance → sqlite leg —
+so a switch never deletes a vector in either direction. The one exception is
+the embedding width: a dim mismatch refuses with a typed error until
+`mem-core re-embed` completes (no model call otherwise).
+
+The rest of this page describes the Lance table — the `store: lance` path.
 
 ## One table, both legs
 
-A single local Lance table (default `<db>.lancedb`, table `memories`, bound
-to one canonical SQLite database) carries:
+Under `store: lance`, a single local Lance table (default `<db>.lancedb`,
+table `memories`, bound to one canonical SQLite database) carries:
 
 - the **vector column** — the only stored copy of every embedding
   (single-copy doctrine; SQLite keeps no embedding blob since migration
@@ -21,7 +40,9 @@ to one canonical SQLite database) carries:
   lexical leg indexes.
 
 So when the Lance backend is selected, *both* retrieval legs read the same
-table. Local directory only; remote database URIs are not supported.
+table (engines and store stay independent: Lance native FTS requires a
+Lance table, the vector engines do not). Local directory only; remote
+database URIs are not supported.
 
 ## Schema keys and versioning
 

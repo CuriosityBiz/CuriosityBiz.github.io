@@ -21,16 +21,22 @@ hallucinations, and know exactly what it doesn't know.
 ## The local-first bet
 
 mem-core is **local by default**. No cloud calls are required; your data
-stays on your machine. The whole store is one SQLite file plus one local
-Lance directory you can back up, copy, or delete. Nothing in the design
-depends on a network being available.
+stays on your machine. The whole store is one SQLite file — plus one local
+Lance directory when the opt-in Lance store is selected — you can back up,
+copy, or delete. Nothing in the design depends on a network being available.
 
-## Storage: SQLite canonical, Lance holds the vectors
+## Storage: SQLite canonical, the store axis holds the vectors
 
 SQLite is canonical for text and metadata. One SQLite file (WAL mode) holds
-the verbatim memories, topics, and strands. Stored embeddings live **only**
-in a derived Lance table — the **single-copy** rule: vectors are derived
-data, regenerated from text, never a second source of truth.
+the verbatim memories, topics, and strands. Where the stored vectors live is
+the **store axis** (`vector_index.store`), chosen independently of the
+engines: under the shipped default `store: sqlite`, the vec0 `memories_vec`
+table **IS the vector store of record** — vectors live in SQLite and the
+all-SQLite default needs no `lancedb` extra; under the opt-in `store: lance`,
+the Lance table is the store of record and the sqlite-vec engine derives its
+vec0 mirror from it. The **single-copy** rule holds either way: vectors are
+derived data, regenerated from text, never a second copy in the canonical
+`memories` rows.
 
 ```mermaid
 flowchart TB
@@ -40,23 +46,33 @@ flowchart TB
         S["strands"]
         F["memories_fts (FTS5, external content)"]
     end
-    subgraph LANCE["Lance table (derived)"]
-        V["vector column<br/>the only stored copy"]
+    subgraph VECSTORE["store: sqlite (shipped default)"]
+        VEC["vec0 memories_vec<br/>the vector store of record<br/>no lancedb extra"]
+    end
+    subgraph LANCE["store: lance (opt-in): Lance table (store of record)"]
+        V["vector column<br/>single-copy stored vectors"]
         C["content column<br/>feeds the lexical leg"]
     end
+    M -- "vectors live in SQLite<br/>(memories keeps no embedding blob)" --> VEC
     M -- "republish: text + metadata<br/>(vectors copied from Lance, never SQLite)" --> LANCE
-    V -- "derive mirror" --> VEC["vec0 (sqlite-vec)<br/>default vector engine"]
+    V -- "derive mirror<br/>(sqlite-vec engine)" --> VEC
     C -- "indexed by" --> LF["Lance native FTS<br/>(opt-in lexical engine)"]
     style SQLITE fill:#e8f0fe,stroke:#2160fd,color:#111
+    style VECSTORE fill:#e8f0fe,stroke:#2160fd,color:#111
     style LANCE fill:#fdeae4,stroke:#f13e1b,color:#111
-    style VEC fill:#fff,stroke:#2160fd,color:#111
     style LF fill:#fff,stroke:#f13e1b,color:#111
 ```
 
-Migration 005 dropped the `embedding` blob from SQLite — a lost Lance table
-loses the stored vectors, and `mem-core re-embed` regenerates them from
-content. Canonical memory with no vector is simply not vector-visible until
-then.
+A store switch never loses a vector: it is copy-first in both directions
+(rows the target store does not carry yet are published from the source in
+either direction — Lance-only rows migrate home on the way back to vec0), and
+only an embedding-width change refuses until `mem-core re-embed` completes.
+
+Migration 005 dropped the `embedding` blob from SQLite's `memories` rows —
+vectors live only in the store-of-record table (vec0 under the default, the
+Lance table under the opt-in), so a lost store of record loses the stored
+vectors, and `mem-core re-embed` regenerates them from content. Canonical
+memory with no vector is simply not vector-visible until then.
 
 ## Hybrid retrieval: two legs and an RRF fuse
 
@@ -85,10 +101,11 @@ flowchart LR
 - **The explanation record** names the embedder, both leg lists, both rank
   maps, and the fused order. Retrieval explains itself.
 
-The legs are engine-swappable by config: the default engines are
-**sqlite-vec + FTS5**; setting both `vector_index.backend` and
-`lexical_index.backend` to `lancedb` runs both legs on the single Lance table
-(the pair must move together — validated at config load).
+The legs are engine-swappable by config — and the engines and the store are
+chosen **independently**: the default engines are **sqlite-vec + FTS5** on the
+all-SQLite store; LanceDB kNN and Lance native FTS are each opt-in on the
+shared Lance table, and invalid pairs (a Lance engine without a Lance table)
+are rejected with typed errors at config load.
 
 ## Migrations: numbered SQL, atomic rebuilds
 

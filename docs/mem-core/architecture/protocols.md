@@ -6,7 +6,7 @@ title: Protocols
 # Protocols (the port layer)
 
 Every engine in mem-core sits behind a runtime-checkable `Protocol`. The module
-[`src/mem_core/ports.py`](https://github.com/CuriosityBiz/mem-core/blob/a28ffdd/src/mem_core/ports.py)
+[`src/mem_core/ports.py`](https://github.com/CuriosityBiz/mem-core/blob/c80c292a58ec8596b4e5b5aecc5f436c4619fce7/src/mem_core/ports.py)
 is the library's contract surface: it carries **zero engine imports** (its own
 docstring says so), concrete adapters are optional extras picked at runtime,
 and every port method is `async def` — sync engines wrap via
@@ -17,11 +17,11 @@ plain structural typing — no inheritance, no import of the engine.
 ## The eleven ports
 
 One row per port, sourced from the docstrings at
-[`src/mem_core/ports.py`](https://github.com/CuriosityBiz/mem-core/blob/a28ffdd/src/mem_core/ports.py)
-(`a28ffdd` = `main` at the time this page was written). The `VectorStorage`
-port is the newest: it lands via
-[PR #24](https://github.com/CuriosityBiz/mem-core/pull/24) and is described
-here as specced there.
+[`src/mem_core/ports.py`](https://github.com/CuriosityBiz/mem-core/blob/c80c292a58ec8596b4e5b5aecc5f436c4619fce7/src/mem_core/ports.py)
+(`c80c292a` = `main` tip, the squash commit of merged
+[PR #24](https://github.com/CuriosityBiz/mem-core/pull/24)). The `VectorStorage`
+port is the newest: it shipped via PR #24 (merged on `main`) and is described
+here as current shipped truth.
 
 | Port | Role (from its docstring) |
 | --- | --- |
@@ -29,7 +29,7 @@ here as specced there.
 | `MemoryStore` | Relational memory store — project-scoped, idempotent writes. One SQLite database (vec0, FTS5, migration-1 schema): `append` (idempotent via `ON CONFLICT(idempotency_key) DO NOTHING`), `search_vectors`, `search_lexical`, `find_memory`, `upsert_room` (compatibility, drives nothing). |
 | `LexicalIndex` | Lexical search index interface (FTS5 today). `search` — BM25 match, project-scoped. Decoupled from the store so alternative indexing backends swap in without touching store code. |
 | `VectorIndex` | Vector search index interface. `search` — KNN similarity, project-scoped. `sqlite_vec` is the default engine; LanceDB (flat search, optional IVF_PQ) is the opt-in retrieval backend. |
-| `VectorStorage` *(new, [PR #24](https://github.com/CuriosityBiz/mem-core/pull/24))* | **Vector store of record — where the stored vectors live.** Separate from `VectorIndex`: the index is the *engine* that answers a search; the storage is the *store* that owns the copy never rebuilt from something else. Adapters: `Vec0Storage` (vec0 `memories_vec`) and `LanceStorage` (the shared Lance table) — stores are interchangeable. Methods: `has_vectors`, `declared_dim`, `read_vectors`, `write_vectors` (never overwrites an id that already carries one — the store of record wins; `replace_all` rebuilds), `vector_ids`, `recreate_for_dim` (re-embed path), `has_scope_columns`. |
+| `VectorStorage` *(shipped via [PR #24](https://github.com/CuriosityBiz/mem-core/pull/24))* | **Vector store of record — where the stored vectors live.** Separate from `VectorIndex`: the index is the *engine* that answers a search; the storage is the *store* that owns the copy never rebuilt from something else. Adapters: `Vec0Storage` (vec0 `memories_vec`) and `LanceStorage` (the shared Lance table) — stores are interchangeable. Methods: `has_vectors`, `declared_dim`, `read_vectors`, `write_vectors` (never overwrites an id that already carries one — the store of record wins; `replace_all` rebuilds), `vector_ids`, `recreate_for_dim` (re-embed path), `has_scope_columns`. |
 | `FusionPolicy` | Rank fusion policy interface (RRF today). `fuse` — combines ranked sub-lists into one fused ranking with an explanation record. Never silently re-weights — always rank-based. |
 | `QueryPreProcessor` | Query pre-processing interface. `process` — applies per-model query prefixes and other normalization before the query reaches the embedding provider. |
 | `Reranker` | Cross-encoder reranker interface. **Optional** — the port exists but no default adapter ships (cut, Phase 0); a caller that requires one must provide it explicitly. `rerank` + `model_id`. |
@@ -40,7 +40,7 @@ here as specced there.
 ## How a backend plugs in
 
 Four seams, all visible in the repo at the
-[branch tip](https://github.com/CuriosityBiz/mem-core/blob/a28ffdd/src/mem_core/ports.py):
+[main tip](https://github.com/CuriosityBiz/mem-core/blob/c80c292a58ec8596b4e5b5aecc5f436c4619fce7/src/mem_core/ports.py):
 
 1. **Structural typing.** A backend implements the Protocol's methods; nothing
    inherits from `ports.py` and `ports.py` imports no engine. `@runtime_checkable`

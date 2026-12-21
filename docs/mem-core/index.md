@@ -91,6 +91,10 @@ Two legs, rank fusion, no routing step, no rerank by default (a `Reranker`
 port exists as an optional adapter — it failed its Phase-0 gate, but the port
 costs one ABC).
 
+Store and engine are chosen independently — the all-SQLite default keeps
+stored vectors in the vec0 table with no LanceDB dependency, and the Lance
+store is opt-in ([vector store](/projects/mem-core/architecture/vector-store)).
+
 The implementation is a Python reference library (`src/mem_core/`: storer,
 recall, fusion, storage, wiring — no UI or transport dependencies) with a thin
 CLI (`mem-core ingest | recall | status | re-embed` — export/import

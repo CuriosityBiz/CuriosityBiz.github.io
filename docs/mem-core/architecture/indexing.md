@@ -10,15 +10,21 @@ Both legs must see exactly what SQLite sees. Sources:
 [`src/mem_core/lexical/fts5_index.py`](https://github.com/CuriosityBiz/mem-core/blob/c427bc54dfca270a0b4a8b2d3aaadaf2a02550ad/src/mem_core/lexical/fts5_index.py),
 [`src/mem_core/lexical/lancedb_lexical.py`](https://github.com/CuriosityBiz/mem-core/blob/c427bc54dfca270a0b4a8b2d3aaadaf2a02550ad/src/mem_core/lexical/lancedb_lexical.py).
 
-## Vector leg: the vec0 mirror derives from Lance
+## Vector leg: store × engine
 
-The default vector engine is sqlite-vec, but its `vec0` virtual table is a
-**derived mirror** — the Lance table is the vector store of record. The
-write order is Lance first, then vec0; `synchronize()` reconciles vec0
-*from* the Lance table, and rows Lance does not carry are dropped from vec0
-(the mirror follows the source). To detect external writes, the adapter
-caches SQLite's `PRAGMA data_version` and re-reads it to decide when a
-reconcile is needed.
+The vector **store** (`vector_index.store`) and the vector **engine**
+(`vector_index.backend`) are independent axes:
+
+- **`store: sqlite` (shipped default).** The vec0 `memories_vec` table IS the
+  store of record — search reads it directly and the default needs no
+  `lancedb` extra.
+- **`store: lance` (opt-in).** The Lance table is the store of record and
+  the default sqlite-vec engine keeps a **derived mirror** in vec0: the write
+  order is Lance first, then vec0; `synchronize()` reconciles vec0 *from*
+  the Lance table, and rows Lance does not carry are dropped from vec0 (the
+  mirror follows the source). To detect external writes, the adapter caches
+  SQLite's `PRAGMA data_version` and re-reads it to decide when a reconcile
+  is needed.
 
 ## Lexical leg: FTS5 contentless with triggers
 
@@ -53,21 +59,27 @@ phrase queries.
 
 ```mermaid
 flowchart LR
-    W["write: append + index_memory"] --> L["Lance table<br/>(vectors + content)"]
-    L -- "derive: synchronize()" --> V0["vec0 mirror (sqlite-vec)"]
-    W -- "AFTER triggers" --> F5["FTS5 (external content)"]
+    W["write: append + index_memory"] --> V0["store: sqlite (default)<br/>vec0 memories_vec<br/>store of record — no extra"]
+    W --> L["store: lance (opt-in)<br/>Lance table (vectors + content)<br/>store of record"]
+    L -- "derive: synchronize()" --> V0M["vec0 mirror (sqlite-vec)"]
+    W -- "AFTER triggers" --> F5["FTS5 (external content)<br/>default lexical engine"]
     L -- "native FTS index<br/>(recreated on overwrite)" --> LF["Lance native FTS (opt-in)"]
     V0 --> S["both legs agree with<br/>canonical SQLite"]
+    V0M --> S
     F5 --> S
     LF --> S
     style L fill:#fdeae4,stroke:#f13e1b,color:#111
     style V0 fill:#e8f0fe,stroke:#2160fd,color:#111
+    style V0M fill:#e8f0fe,stroke:#2160fd,color:#111
     style F5 fill:#e8f0fe,stroke:#2160fd,color:#111
     style LF fill:#fff,stroke:#f13e1b,color:#111
 ```
 
-At startup and before searches, the Lance table reconciles against
-canonical SQLite (text and scope metadata re-read; vectors are copied from
+A store switch is copy-first in both directions (union fill from whichever
+store holds rows the other does not carry), so a switch never loses a vector;
+only a dim change refuses until `mem-core re-embed` completes. Under the
+Lance store, at startup and before searches the Lance table reconciles
+against canonical SQLite (text and scope metadata re-read; vectors are copied from
 the existing Lance table, never from SQLite) — measured at ≈150–160 ms per
 cycle at ~5k rows. A LanceDB `mode="overwrite"` republish drops every
 index, so the FTS index is recreated on every overwrite via a hook, and
