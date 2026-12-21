@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import Link from '@docusaurus/Link';
+import Mermaid from '@theme/Mermaid';
 import styles from './styles.module.css';
 
 /**
@@ -61,106 +62,139 @@ function ArrowMarkers() {
   );
 }
 
-/* Slide 4 — hybrid retrieval: query → two legs → RRF → hits. */
-function RetrievalDiagram() {
+/* Slide 4 — hybrid retrieval (mermaid). LR on wide screens; TB on narrow
+   ones so the labels stay legible at phone width. */
+const RETRIEVAL_LR = `flowchart LR
+  Q["your question"] --> E["embed query"]
+  E --> V["vector leg<br/>exact kNN<br/>2× top-k"]
+  Q --> L["lexical leg<br/>BM25 full text<br/>2× top-k"]
+  V --> R["RRF fuse, k = 61<br/>ranks, not scores"]
+  L --> R
+  R --> H["top-k hits"]
+  R -.-> X["explanation record<br/>both leg lists<br/>fused order"]
+  classDef blue fill:#eaf0ff,stroke:#2160fd,stroke-width:2px,color:#1b1f23
+  classDef orange fill:#fdeae5,stroke:#f13e1b,stroke-width:2px,color:#1b1f23
+  classDef neutral fill:#f4f5f7,stroke:#c9ced6,stroke-width:1.5px,color:#595959
+  class V,E blue
+  class L orange
+  class X neutral`;
+const RETRIEVAL_TB = `flowchart TB
+  Q["your question"] --> E["embed query"]
+  E --> V["vector leg<br/>exact kNN<br/>2× top-k"]
+  Q --> L["lexical leg<br/>BM25 full text<br/>2× top-k"]
+  V --> R["RRF fuse, k = 61<br/>ranks, not scores"]
+  L --> R
+  R --> H["top-k hits"]
+  R -.-> X["explanation record<br/>both leg lists<br/>fused order"]
+  classDef blue fill:#eaf0ff,stroke:#2160fd,stroke-width:2px,color:#1b1f23
+  classDef orange fill:#fdeae5,stroke:#f13e1b,stroke-width:2px,color:#1b1f23
+  classDef neutral fill:#f4f5f7,stroke:#c9ced6,stroke-width:1.5px,color:#595959
+  class V,E blue
+  class L orange
+  class X neutral`;
+
+/* Slide 5 — the storage split (mermaid): SQLite canonical, Lance derived and
+   the vector store of record; default engines sqlite-vec + FTS5, LanceDB opt-in. */
+const STORAGE_LR = `flowchart LR
+  subgraph SQL["SQLite — canonical"]
+    direction TB
+    M["memories<br/>verbatim text, no vector blob"]
+    T["topics"]
+    S["strands"]
+    F["FTS5 lexical index<br/>default engine"]
+  end
+  subgraph LANCE["Lance table — derived, vector store of record"]
+    direction TB
+    V["vector column<br/>the only copy of every vector"]
+    C["content column"]
+  end
+  M -->|"republish text + metadata"| V
+  M --> C
+  V -->|"derive mirror"| VEC["vec0 index<br/>default vector engine"]
+  C -->|"indexed by"| LF["Lance FTS<br/>opt-in engine"]
+  F -.-> M
+  classDef blue fill:#eaf0ff,stroke:#2160fd,stroke-width:2px,color:#1b1f23
+  classDef neutral fill:#f4f5f7,stroke:#c9ced6,stroke-width:1.5px,color:#595959
+  classDef orange fill:#fdeae5,stroke:#f13e1b,stroke-width:1.5px,color:#1b1f23
+  class V,C blue
+  class VEC neutral
+  class LF orange`;
+const STORAGE_TB = `flowchart TB
+  TS["SQLite — canonical<br/>memories (verbatim text)<br/>topics · strands · FTS5 (default)"]
+  TS -->|"republish"| V["Lance table — derived<br/>vector store of record<br/>vector column: the only<br/>copy of every vector"]
+  TS --> C["Lance content column"]
+  V -->|"mirror"| VEC["vec0 index<br/>default vector engine"]
+  C -->|"indexed by"| LF["Lance FTS<br/>opt-in engine"]
+  classDef blue fill:#eaf0ff,stroke:#2160fd,stroke-width:2px,color:#1b1f23
+  classDef neutral fill:#f4f5f7,stroke:#c9ced6,stroke-width:1.5px,color:#595959
+  classDef orange fill:#fdeae5,stroke:#f13e1b,stroke-width:1.5px,color:#1b1f23
+  class V,C blue
+  class VEC neutral
+  class LF orange`;
+
+
+function useNarrow() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 700px)');
+    const update = () => setNarrow(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+  return narrow;
+}
+
+function MermaidDiagram({wide, narrow, label}) {
+  const isNarrow = useNarrow();
+  const text = isNarrow ? narrow : wide;
   return (
-    <svg
-      className={styles.diagram}
-      viewBox="0 0 900 420"
-      role="img"
-      aria-label="Query splits into a vector leg and a lexical leg; both ranked lists are fused by RRF into top-k hits with an explanation record">
-      <ArrowMarkers />
-      {/* query */}
-      <rect className={styles.dgBox} x="20" y="165" width="160" height="90" rx="18" />
-      <text className={styles.dgText} x="100" y="205" textAnchor="middle">
-        <tspan x="100" dy="0">your</tspan>
-        <tspan x="100" dy="30">question</tspan>
-      </text>
-      {/* vector leg */}
-      <rect className={styles.dgBoxPrimary} x="250" y="50" width="220" height="90" rx="18" />
-      <text className={styles.dgText} x="360" y="88" textAnchor="middle">
-        <tspan x="360" dy="0">vector leg</tspan>
-        <tspan x="360" dy="30" className={styles.dgSmall}>exact kNN</tspan>
-      </text>
-      {/* lexical leg */}
-      <rect className={styles.dgBoxAccent} x="250" y="280" width="220" height="90" rx="18" />
-      <text className={styles.dgText} x="360" y="318" textAnchor="middle">
-        <tspan x="360" dy="0">lexical leg</tspan>
-        <tspan x="360" dy="30" className={styles.dgSmall}>BM25 full text</tspan>
-      </text>
-      {/* RRF */}
-      <rect className={styles.dgBoxPrimaryFill} x="540" y="165" width="170" height="90" rx="18" />
-      <text className={styles.dgTextBold} x="625" y="203" textAnchor="middle">
-        <tspan x="625" dy="0">RRF fuse</tspan>
-        <tspan x="625" dy="30">k = 61</tspan>
-      </text>
-      {/* hits */}
-      <rect className={styles.dgBox} x="760" y="165" width="130" height="90" rx="18" />
-      <text className={styles.dgText} x="825" y="203" textAnchor="middle">
-        <tspan x="825" dy="0">top-k</tspan>
-        <tspan x="825" dy="30">hits</tspan>
-      </text>
-      {/* edges */}
-      <line className={styles.dgEdgePrimary} x1="180" y1="195" x2="250" y2="110" markerEnd="url(#deck-arrow)" />
-      <line className={styles.dgEdgeAccent} x1="180" y1="225" x2="250" y2="310" markerEnd="url(#deck-arrow-accent)" />
-      <line className={styles.dgEdgePrimary} x1="470" y1="110" x2="540" y2="190" markerEnd="url(#deck-arrow)" />
-      <line className={styles.dgEdgeAccent} x1="470" y1="310" x2="540" y2="230" markerEnd="url(#deck-arrow-accent)" />
-      <line className={styles.dgEdge} x1="710" y1="210" x2="760" y2="210" markerEnd="url(#deck-arrow)" />
-      {/* explanation record */}
-      <rect className={styles.dgTag} x="540" y="300" width="350" height="52" rx="26" />
-      <text className={styles.dgSmall} x="715" y="333" textAnchor="middle">
-        every recall carries an explanation record
-      </text>
-      <path className={styles.dgEdge} d="M760 255 C 760 290, 740 300, 720 300" fill="none" />
-    </svg>
+    <div className={styles.mermaid} role="img" aria-label={label} data-mermaid={isNarrow ? 'tb' : 'lr'}>
+      <Mermaid value={text} />
+    </div>
   );
 }
 
-/* Slide 5 — the storage split: SQLite canonical text, Lance single-copy vectors. */
-function StorageDiagram() {
+/* Slide 2 — memory clusters (decorative): two topic clusters stay lit, the
+   third dissolves. ~20 dots, fixed viewBox positions, no false precision. */
+const CLUSTERS = [
+  {cls: 'blue', cx: 150, cy: 120, r: 58, n: 8},
+  {cls: 'mauve', cx: 400, cy: 110, r: 62, n: 8},
+  {cls: 'orange fading', cx: 650, cy: 125, r: 36, n: 5},
+];
+const DOTS = CLUSTERS.flatMap((c) =>
+  Array.from({length: c.n}, (_, i) => {
+    // deterministic "scattered" offsets inside the cluster radius (no RNG)
+    const a = (i * 2.39996 + c.cx) % (Math.PI * 2);
+    const d = c.r * (0.25 + ((i * 37) % 7) / 9);
+    return {
+      key: `${c.cx}-${i}`,
+      cls: c.cls,
+      x: Math.round(c.cx + Math.cos(a) * d),
+      y: Math.round(c.cy + Math.sin(a) * d * 0.8),
+      r: 3.5 + ((i * 7) % 3),
+    };
+  }),
+);
+
+function MemoryClusters() {
   return (
-    <svg
-      className={styles.diagram}
-      viewBox="0 0 900 480"
-      role="img"
-      aria-label="SQLite holds the canonical verbatim text, topics, strands and provenance; one derived Lance table holds the single copy of the vectors and is the vector store of record; the shipped sqlite-vec plus FTS5 engines read from it, LanceDB is the opt-in search backend; re-embed rebuilds the vectors from the text">
-      <ArrowMarkers />
-      {/* SQLite */}
-      <rect className={styles.dgBoxPrimary} x="30" y="30" width="380" height="180" rx="20" />
-      <text className={styles.dgTextBold} x="220" y="72" textAnchor="middle">
-        SQLite — canonical
-      </text>
-      <text className={styles.dgSmall} x="220" y="112" textAnchor="middle">
-        <tspan x="220" dy="0">verbatim text</tspan>
-        <tspan x="220" dy="30">topics · strands · provenance</tspan>
-        <tspan x="220" dy="30">no vector blob inside</tspan>
-      </text>
-      {/* Lance */}
-      <rect className={styles.dgBoxPrimaryFill} x="490" y="30" width="380" height="180" rx="20" />
-      <text className={styles.dgTextBold} x="680" y="72" textAnchor="middle">
-        Lance table — derived
-      </text>
-      <text className={styles.dgSmall} x="680" y="112" textAnchor="middle">
-        <tspan x="680" dy="0">the only copy of every vector</tspan>
-        <tspan x="680" dy="30">vector store of record</tspan>
-        <tspan x="680" dy="30">reconciled from SQLite at startup</tspan>
-      </text>
-      {/* rebuild arc */}
-      <path
-        className={styles.dgEdgeAccent}
-        d="M220 210 L220 330 Q220 360 250 360 L650 360 Q680 360 680 330 L680 210"
-        fill="none"
-        markerEnd="url(#deck-arrow-accent)"
-      />
-      <rect className={styles.dgTagAccent} x="300" y="332" width="300" height="56" rx="28" />
-      <text className={styles.dgSmallBold} x="450" y="368" textAnchor="middle">
-        lost? mem-core re-embed
-      </text>
-      <rect className={styles.dgBox} x="30" y="410" width="840" height="60" rx="30" />
-      <text className={styles.dgSmallBold} x="450" y="447" textAnchor="middle">
-        engines read from it: sqlite-vec + FTS5 by default, LanceDB opt-in
-      </text>
-    </svg>
+    <div className={styles.clusterPanel} aria-hidden="true">
+      <svg className={styles.clusterSvg} viewBox="0 0 800 250" focusable="false">
+        {DOTS.map((d, i) => (
+          <circle
+            key={d.key}
+            className={`${styles.clusterDot} ${styles[`dot_${d.cls.split(' ')[0]}`]} ${
+              d.cls.includes('fading') ? styles.dotFading : ''
+            }`}
+            cx={d.x}
+            cy={d.y}
+            r={d.r}
+            style={{'--d': `${(i % 5) * 0.35}s`}}
+          />
+        ))}
+      </svg>
+    </div>
   );
 }
 
@@ -359,6 +393,7 @@ export default function MemCoreDeck() {
             </p>
           </div>
         </div>
+        <MemoryClusters />
       </Slide>
 
       <Slide id="solution" index={2} kicker="The solution" className={styles.slideHero}>
@@ -378,17 +413,27 @@ export default function MemCoreDeck() {
           RRF with k = 61. Ranks, not scores, so the legs never need
           calibration.
         </p>
-        <RetrievalDiagram />
+        <MermaidDiagram
+          wide={RETRIEVAL_LR}
+          narrow={RETRIEVAL_TB}
+          label="Query is embedded and searched by a vector leg and a lexical leg; both ranked lists are fused by RRF with k = 61 into top-k hits, with an explanation record"
+        />
       </Slide>
 
       <Slide id="storage" index={4} kicker="Built to last" className={styles.slideDiagram}>
         <h2 className={styles.headline}>Text is the truth. Vectors are a cache.</h2>
         <p className={styles.body}>
           SQLite holds the canonical verbatim text. One derived Lance table
-          holds the only copy of your vectors; the shipped engines read from
-          it. Swap the retrieval engine in config whenever you like.
+          holds the only copy of your vectors.
         </p>
-        <StorageDiagram />
+        <MermaidDiagram
+          wide={STORAGE_LR}
+          narrow={STORAGE_TB}
+          label="SQLite holds the canonical verbatim memories, topics, strands and the FTS5 index; a derived Lance table holds the vector column with the only copy of every vector and a content column; a vec0 mirror derives from it and Lance FTS indexes the content"
+        />
+        <p className={styles.engineStrip}>
+          engines read from it: <strong>sqlite-vec + FTS5 by default</strong>, LanceDB opt-in
+        </p>
       </Slide>
 
       <Slide id="features" index={5} kicker="Smart features">

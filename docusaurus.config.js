@@ -138,6 +138,38 @@ const config = {
         ],
         copyright: `Curiosity Labs © ${new Date().getFullYear()}. Built with Docusaurus.`,
       },
+      // Mermaid: base theme in the site palette so diagrams match the cards.
+      // useMaxWidth makes every diagram svg width:100% (fluid on mobile).
+      mermaid: {
+        theme: {light: 'base', dark: 'base'},
+        options: {
+        useMaxWidth: true,
+        themeVariables: {
+          fontFamily:
+            "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+          primaryColor: '#eaf0ff',
+          primaryTextColor: '#1b1f23',
+          primaryBorderColor: '#2160fd',
+          lineColor: '#8a94a6',
+          secondaryColor: '#fdeae5',
+          secondaryBorderColor: '#f13e1b',
+          tertiaryColor: '#f9f9f9',
+          clusterBkg: '#f4f5f7',
+          clusterBorder: '#c9ced6',
+          edgeLabelBackground: '#f9f9f9',
+          fontSize: '18px',
+        },
+        flowchart: {
+          useMaxWidth: true,
+          htmlLabels: true,
+          curve: 'basis',
+          padding: 12,
+          nodeSpacing: 36,
+          rankSpacing: 48,
+          wrappingWidth: 220,
+        },
+        },
+      },
       prism: {
         theme: prismThemes.github,
         darkTheme: prismThemes.dracula,
