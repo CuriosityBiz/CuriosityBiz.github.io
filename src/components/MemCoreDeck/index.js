@@ -121,9 +121,9 @@ function StorageDiagram() {
   return (
     <svg
       className={styles.diagram}
-      viewBox="0 0 900 440"
+      viewBox="0 0 900 480"
       role="img"
-      aria-label="SQLite holds the canonical verbatim text, topics, strands and provenance; a Lance table holds the single copy of the vectors; re-embed rebuilds the vectors from the text">
+      aria-label="SQLite holds the canonical verbatim text, topics, strands and provenance; one derived Lance table holds the single copy of the vectors and is the vector store of record; the shipped sqlite-vec plus FTS5 engines read from it, LanceDB is the opt-in search backend; re-embed rebuilds the vectors from the text">
       <ArrowMarkers />
       {/* SQLite */}
       <rect className={styles.dgBoxPrimary} x="30" y="30" width="380" height="180" rx="20" />
@@ -141,8 +141,8 @@ function StorageDiagram() {
         Lance table — derived
       </text>
       <text className={styles.dgSmall} x="680" y="112" textAnchor="middle">
-        <tspan x="680" dy="0">the single copy of every vector</tspan>
-        <tspan x="680" dy="30">content column for the lexical leg</tspan>
+        <tspan x="680" dy="0">the only copy of every vector</tspan>
+        <tspan x="680" dy="30">vector store of record</tspan>
         <tspan x="680" dy="30">reconciled from SQLite at startup</tspan>
       </text>
       {/* rebuild arc */}
@@ -156,8 +156,9 @@ function StorageDiagram() {
       <text className={styles.dgSmallBold} x="450" y="368" textAnchor="middle">
         lost? mem-core re-embed
       </text>
-      <text className={styles.dgSmall} x="450" y="425" textAnchor="middle">
-        vectors are rebuilt from the text, never copied from a second source
+      <rect className={styles.dgBox} x="30" y="410" width="840" height="60" rx="30" />
+      <text className={styles.dgSmallBold} x="450" y="447" textAnchor="middle">
+        engines read from it: sqlite-vec + FTS5 by default, LanceDB opt-in
       </text>
     </svg>
   );
@@ -383,8 +384,9 @@ export default function MemCoreDeck() {
       <Slide id="storage" index={4} kicker="Built to last" className={styles.slideDiagram}>
         <h2 className={styles.headline}>Text is the truth. Vectors are a cache.</h2>
         <p className={styles.body}>
-          SQLite holds the canonical verbatim text. A Lance table holds the
-          single copy of the vectors.
+          SQLite holds the canonical verbatim text. One derived Lance table
+          holds the only copy of your vectors; the shipped engines read from
+          it. Swap the retrieval engine in config whenever you like.
         </p>
         <StorageDiagram />
       </Slide>

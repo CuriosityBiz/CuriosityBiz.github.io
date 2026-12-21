@@ -7,7 +7,7 @@
  */
 
 .deckRoot {
-  --deck-body: clamp(24px, 2.1rem + 0.6vw, 44px); /* 40.8px @1200, 42px @1440 */
+  --deck-body: clamp(26px, 1rem + 1.9vw, 44px); /* 26px @390, 32px @768, 40px @1200, 44px @1440 */
   --deck-head: clamp(40px, 6.4vw, 96px); /* 92px @1440 */
   --deck-head-xl: clamp(44px, 7.5vw, 112px);
   --deck-code: clamp(20px, 2.4vw, 42px);
@@ -599,7 +599,7 @@
 /* ---- Mobile ----------------------------------------------------------- */
 @media (max-width: 996px) {
   .slide {
-    padding: 88px 24px 64px;
+    padding: 88px 48px 64px 24px; /* room for the rail on the right edge */
     align-items: flex-start;
   }
 
@@ -614,7 +614,7 @@
   }
 
   .rail {
-    right: 6px;
+    right: 8px;
     gap: 10px;
   }
 
