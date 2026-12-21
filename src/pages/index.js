@@ -7,7 +7,7 @@ export default function Home() {
   return (
     <Layout
       title="Fun side projects that work"
-      description="Curiosity Labs — fun, working side projects: a memory web for AI assistants and the little servers that hand it over.">
+      description="Curiosity Labs — fun, working side projects.">
       <header className="cl-hero">
         <div className="container">
           <span className="cl-badge">Curiosity Labs</span>
@@ -15,10 +15,7 @@ export default function Home() {
             Fun side projects that work.
           </h1>
           <p className="cl-hero-lede">
-            Built for fun first and use second: a memory web for AI
-            assistants, the little server that hands it over, and whatever
-            else turns out fun enough to finish. Everything written down so
-            it stays findable.
+            Built for fun first and use second.
           </p>
           <div>
             <Link className="button button--cl-pill" to="/docs">
