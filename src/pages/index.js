@@ -8,16 +8,19 @@ export default function Home() {
     <Layout
       title="Fun side projects by Anish and Bowen"
       description="Curiosity Labs — fun side projects built by Anish and Bowen. Just building stuff for fun.">
-      <header className={styles.hero}>
+      <header className="cl-hero">
         <div className="container">
-          <h1 className={styles.heroTitle}>Curiosity Labs</h1>
-          <p className={styles.heroTagline}>
-            Fun side projects built by Anish and Bowen.
-            <br />
-            Just building stuff for fun — and writing it down so it stays findable.
+          <span className="cl-badge">Curiosity Labs</span>
+          <h1 className="cl-hero-title">
+            Fun side projects by Anish and Bowen.
+          </h1>
+          <p className="cl-hero-lede">
+            Just building stuff for fun — and writing it down so it stays
+            findable. Two shelves so far: a memory web for AI tools, and the
+            little server that hands it to them.
           </p>
           <div>
-            <Link className="button button--secondary button--lg" to="/docs">
+            <Link className="button button--cl-pill" to="/docs">
               Browse the showcase
             </Link>
           </div>
