@@ -539,6 +539,11 @@
 }
 
 /* ---- Mermaid diagrams (slides 4 and 5) ---------------------------------- */
+/* the single-column (TB) variant is narrow by nature; without a cap its
+   svg would scale up to the full column on tablets and dwarf the copy */
+.mermaid[data-mermaid='tb'] {
+  max-width: 500px;
+}
 .mermaid {
   width: 100%;
   max-width: 980px;
@@ -610,15 +615,19 @@
   );
 }
 
-.clusterSvg {
+/* Each cluster is a small square SVG placed by its centre (left/top % of
+   the slide) and sized from the viewport width, so the composition holds
+   from phones to desktops without a second fixed layout. */
+.cluster {
   position: absolute;
-  inset: 0;
   display: block;
-  width: 100%;
-  height: 100%;
+  width: clamp(130px, 24vw, 320px);
+  height: auto;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  overflow: visible;
 }
 
-.cluster,
 .dot_blue {
   color: var(--deck-soft-blue);
 }
@@ -666,8 +675,6 @@
 }
 
 .slide.isVisible .clusterHold {
-  transform-box: fill-box;
-  transform-origin: center;
   animation: clusterBreathe 3.8s ease-in-out 1.2s infinite alternate;
 }
 
@@ -697,16 +704,20 @@
 
 @keyframes clusterBreathe {
   from {
-    transform: scale(1);
+    transform: translate(-50%, -50%) scale(1);
   }
   to {
-    transform: scale(1.05);
+    transform: translate(-50%, -50%) scale(1.06);
   }
 }
 
 /* Phones: the layout stacks (clusters above and below the copy), so the
    soft zone becomes a horizontal band across the middle of the slide. */
 @media (max-width: 700px) {
+  .cluster {
+    width: clamp(120px, 28vw, 170px);
+  }
+
   .clusterLayer {
     -webkit-mask-image: linear-gradient(
       180deg,
@@ -828,11 +839,14 @@
   .deckRoot .slide .clusterDot,
   .deckRoot .slide .clusterEdge,
   .deckRoot .slide.isVisible .clusterDot,
-  .deckRoot .slide.isVisible .clusterEdge,
-  .deckRoot .slide.isVisible .clusterHold {
+  .deckRoot .slide.isVisible .clusterEdge {
     animation: none;
     opacity: var(--deck-dot-opacity);
     transform: none;
+  }
+
+  .deckRoot .slide.isVisible .clusterHold {
+    animation: none;
   }
 
   .deckRoot .slide.isVisible .clusterEdge {

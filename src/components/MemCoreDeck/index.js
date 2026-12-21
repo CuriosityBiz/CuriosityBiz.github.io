@@ -150,10 +150,10 @@ function mermaidText(text, dark) {
   return MERMAID_INIT[mode] + text + NODE_CLASSES[mode];
 }
 
-function useNarrow() {
+function useNarrow(maxWidth = 700) {
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 700px)');
+    const mq = window.matchMedia(`(max-width: ${maxWidth}px)`);
     const update = () => setNarrow(mq.matches);
     update();
     mq.addEventListener('change', update);
@@ -163,7 +163,10 @@ function useNarrow() {
 }
 
 function MermaidDiagram({wide, narrow, label}) {
-  const isNarrow = useNarrow();
+  // LR graphs only stay legible from ~1000px up (the LR storage graph is
+  // ~1340 units wide); between phone and that, the single-column variant
+  // reads better than a scaled-down LR one.
+  const isNarrow = useNarrow(999);
   const {colorMode} = useColorMode();
   const dark = colorMode === 'dark';
   return (
@@ -183,89 +186,65 @@ function MermaidDiagram({wide, narrow, label}) {
    hold. The orange cluster is fully present and breathes: the memory web
    survives the session. Two fixed layouts (wide / phone) so the dots cover
    the whole slide either way; deterministic positions, no RNG. */
-const CLUSTERS_WIDE = [
-  {cls: 'blue', cx: 975, cy: 190, r: 110, n: 10},
-  {cls: 'mauve', cx: 1060, cy: 660, r: 100, n: 9},
-  {cls: 'orange', cx: 760, cy: 870, r: 80, n: 8, hold: true},
-  {cls: 'mauve', faint: true, cx: 120, cy: 90, r: 55, n: 4},
-  {cls: 'blue', faint: true, cx: 40, cy: 800, r: 55, n: 4},
-];
-/* viewBox 1200×1000 ≈ the slide's own aspect in the docs layout (1.2);
-   `slice` then only trims a little on wider or taller viewports */
-const CLUSTERS_PHONE = [
-  {cls: 'mauve', cx: 80, cy: 60, r: 60, n: 7},
-  {cls: 'blue', cx: 320, cy: 130, r: 60, n: 8},
-  {cls: 'orange', cx: 250, cy: 800, r: 90, n: 8, hold: true},
-  {cls: 'blue', faint: true, cx: 60, cy: 760, r: 55, n: 4},
+/* One composition, placed as percentages of the slide (centre x / y), so
+   every viewport between phone and desktop gets the same picture: clusters
+   hug the top-right and bottom-right, away from the copy, with two faint
+   ones top-left and bottom-left. Sizes follow the viewport width. Below
+   700px the copy stacks and fills the middle, so the same clusters move to
+   a top row and a bottom row. Deterministic positions, no RNG. */
+const CLUSTERS = [
+  {cls: 'blue', x: 78, y: 22, n: 10, phone: {x: 80, y: 9}},
+  {cls: 'mauve', x: 82, y: 60, n: 9, phone: {x: 14, y: 5}},
+  {cls: 'orange', x: 58, y: 82, n: 8, hold: true, phone: {x: 68, y: 79}},
+  {cls: 'mauve', faint: true, x: 11, y: 14, n: 4, phone: null},
+  {cls: 'blue', faint: true, x: 12, y: 80, n: 4, phone: {x: 14, y: 92}},
 ];
 
-function clusterDots(c) {
-  return Array.from({length: c.n}, (_, i) => {
+/* a cluster is its own small square SVG (200 units, never stretched) */
+function ClusterWeb({cluster: c}) {
+  const dots = Array.from({length: c.n}, (_, i) => {
     // deterministic "scattered" offsets inside the cluster radius
-    const a = (i * 2.39996 + c.cx) % (Math.PI * 2);
-    const d = c.r * (0.3 + ((i * 37) % 7) / 9);
+    const a = (i * 2.39996 + c.x) % (Math.PI * 2);
+    const d = 74 * (0.35 + ((i * 37) % 7) / 9);
     return {
-      x: Math.round(c.cx + Math.cos(a) * d),
-      y: Math.round(c.cy + Math.sin(a) * d * 0.8),
-      r: 4 + ((i * 7) % 3) * 1.5,
+      x: Math.round(100 + Math.cos(a) * d),
+      y: Math.round(100 + Math.sin(a) * d * 0.85),
+      r: 4.5 + ((i * 7) % 3) * 1.5,
       d: (i % 5) * 0.12,
     };
   });
+  const tone = styles[`dot_${c.cls}`];
+  return (
+    <svg
+      className={`${styles.cluster} ${tone} ${c.hold ? styles.clusterHold : ''} ${
+        c.faint ? styles.clusterFaint : ''
+      }`}
+      style={{left: `${c.x}%`, top: `${c.y}%`}}
+      viewBox="0 0 200 200"
+      aria-hidden="true"
+      focusable="false">
+      {/* the web: every dot links to the cluster hub */}
+      {dots.map((d, i) => (
+        <line key={`l${i}`} className={styles.clusterEdge} x1={d.x} y1={d.y} x2="100" y2="100" style={{'--d': `${d.d}s`}} />
+      ))}
+      {dots.map((d, i) => (
+        <circle key={i} className={styles.clusterDot} cx={d.x} cy={d.y} r={d.r} style={{'--d': `${d.d}s`}} />
+      ))}
+      <circle className={`${styles.clusterDot} ${styles.clusterHub}`} cx="100" cy="100" r={c.hold ? 9 : 6.5} style={{'--d': '0s'}} />
+    </svg>
+  );
 }
 
 function MemoryClusters() {
   const isNarrow = useNarrow();
-  const clusters = isNarrow ? CLUSTERS_PHONE : CLUSTERS_WIDE;
   return (
     <div className={styles.clusterLayer} data-clusters aria-hidden="true">
-      <svg
-        className={styles.clusterSvg}
-        viewBox={isNarrow ? '0 0 390 860' : '0 0 1200 1000'}
-        preserveAspectRatio="xMidYMid slice"
-        focusable="false">
-        {clusters.map((c, ci) => {
-          const dots = clusterDots(c);
-          const tone = styles[`dot_${c.cls}`];
-          return (
-            <g
-              key={ci}
-              className={`${styles.cluster} ${c.hold ? styles.clusterHold : ''} ${
-                c.faint ? styles.clusterFaint : ''
-              } ${tone}`}
-              style={{'--cd': `${ci * 0.12}s`}}>
-              {/* the web: every dot links to its cluster hub */}
-              {dots.map((d, i) => (
-                <line
-                  key={`l${i}`}
-                  className={styles.clusterEdge}
-                  x1={d.x}
-                  y1={d.y}
-                  x2={c.cx}
-                  y2={c.cy}
-                  style={{'--d': `${d.d}s`}}
-                />
-              ))}
-              {dots.map((d, i) => (
-                <circle
-                  key={i}
-                  className={styles.clusterDot}
-                  cx={d.x}
-                  cy={d.y}
-                  r={d.r}
-                  style={{'--d': `${d.d}s`}}
-                />
-              ))}
-              <circle
-                className={`${styles.clusterDot} ${styles.clusterHub}`}
-                cx={c.cx}
-                cy={c.cy}
-                r={c.hold ? 9 : 6.5}
-                style={{'--d': '0s'}}
-              />
-            </g>
-          );
-        })}
-      </svg>
+      {CLUSTERS.filter((c) => !isNarrow || c.phone).map((c, ci) => (
+        <ClusterWeb
+          key={c.cls + (c.faint ? 'f' : '') + (isNarrow ? 'p' : '')}
+          cluster={{...c, ...(isNarrow ? {...c.phone, x: c.phone.x, y: c.phone.y} : {}), ci}}
+        />
+      ))}
     </div>
   );
 }
