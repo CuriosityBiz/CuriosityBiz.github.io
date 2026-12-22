@@ -87,7 +87,7 @@ const config = {
     ],
   ],
 
-  // Fonts: Plus Jakarta Sans for display headings, Inter for body (Dyte recipe).
+  // Fonts: IBM Plex Mono site-wide (owner ask — fits the mark's mono lockup).
   headTags: [
     // Favicons generated from the Curiosity Labs mark (static/img/logo-mark.svg).
     {
@@ -118,7 +118,7 @@ const config = {
       tagName: 'link',
       attributes: {
         rel: 'stylesheet',
-        href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap',
+        href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap',
       },
     },
   ],
@@ -190,7 +190,7 @@ const config = {
         useMaxWidth: true,
         themeVariables: {
           fontFamily:
-            "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+            "'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
           primaryColor: '#eaf0ff',
           primaryTextColor: '#1b1f23',
           primaryBorderColor: '#2160fd',
