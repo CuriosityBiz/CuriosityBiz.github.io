@@ -77,18 +77,31 @@ reconfigure + re-embed.
 
 Write path and read path, in one picture:
 
-```text
-WRITE   conversation ──> Storer ("the loom")
-                        chunk verbatim → assign topic → embed → append
-                        SQLite: canonical text + metadata (WAL)
-                        vectors: vec0 table by default / Lance table on
-                                 store: lance — one store of record,
-                                 single copy
+```mermaid
+flowchart TB
+    subgraph WRITE["Write path"]
+        CONV["conversation"] --> STORER["Storer<br/>('the loom')"]
+        STORER --> CHUNK["chunk verbatim"]
+        CHUNK --> TOPIC["assign topic"]
+        TOPIC --> EMB["embed"]
+        EMB --> APPEND["append"]
+        APPEND --> SQLITE["SQLite<br/>canonical text<br/>+ metadata (WAL)"]
+        SQLITE ~~~ VEC
+        APPEND --> VEC["vectors: vec0 table<br/>by default; Lance<br/>table on store: lance<br/>one store of record,<br/>single copy"]
+    end
+    subgraph READ["Read path"]
+        Q["query"] --> KNN["vector kNN leg<br/>(sqlite-vec default,<br/>Lance opt-in)"]
+        Q --> BM25["lexical BM25 leg"]
+        KNN ~~~ BM25
+        KNN --> RRF["RRF fuse<br/>(k=61)"]
+        BM25 --> RRF
+        RRF --> TOPK["top-k<br/>+ explanation record"]
+    end
+    APPEND ~~~ Q
 
-RECALL  query ──┬──> vector kNN leg ──┐
-                │   (sqlite-vec default, Lance opt-in)
-                └──> lexical BM25 leg ─┴──> RRF fuse (k=61) ──> top-k
-                                                               + explanation record
+    style SQLITE fill:#e8f0fe,stroke:#2160fd,color:#111
+    style VEC fill:#e8f0fe,stroke:#2160fd,color:#111
+    style RRF fill:#fdeae4,stroke:#f13e1b,color:#111
 ```
 
 Two legs, rank fusion, no routing step, no rerank by default (a `Reranker`
