@@ -12,7 +12,7 @@ import {themes as prismThemes} from 'prism-react-renderer';
 const config = {
   title: 'Curiosity Labs',
   tagline: 'Fun side projects, built for fun first and use second.',
-  favicon: 'img/favicon.png',
+  favicon: 'img/favicon-32.png',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
   future: {
@@ -89,6 +89,23 @@ const config = {
 
   // Fonts: Plus Jakarta Sans for display headings, Inter for body (Dyte recipe).
   headTags: [
+    // Favicons generated from the Curiosity Labs mark (static/img/logo-mark.svg).
+    {
+      tagName: 'link',
+      attributes: {rel: 'icon', type: 'image/png', sizes: '16x16', href: '/img/favicon-16.png'},
+    },
+    {
+      tagName: 'link',
+      attributes: {rel: 'icon', type: 'image/png', sizes: '32x32', href: '/img/favicon-32.png'},
+    },
+    {
+      tagName: 'link',
+      attributes: {rel: 'icon', type: 'image/png', sizes: '48x48', href: '/img/favicon-48.png'},
+    },
+    {
+      tagName: 'link',
+      attributes: {rel: 'apple-touch-icon', sizes: '180x180', href: '/img/apple-touch-icon.png'},
+    },
     {
       tagName: 'link',
       attributes: {rel: 'preconnect', href: 'https://fonts.googleapis.com'},
@@ -120,7 +137,8 @@ const config = {
         title: 'Curiosity Labs',
         logo: {
           alt: 'Curiosity Labs logo',
-          src: 'img/logo.svg',
+          src: 'img/logo-mark.svg',
+          srcDark: 'img/logo-mark-dark.svg',
         },
         items: [
           {
