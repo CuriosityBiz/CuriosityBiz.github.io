@@ -86,18 +86,15 @@ flowchart TB
         TOPIC --> EMB["embed"]
         EMB --> APPEND["append"]
         APPEND --> SQLITE["SQLite<br/>canonical text<br/>+ metadata (WAL)"]
-        SQLITE ~~~ VEC
-        APPEND --> VEC["vectors: vec0 table<br/>by default; Lance<br/>table on store: lance<br/>one store of record,<br/>single copy"]
+        APPEND --> VEC["vectors: vec0 table by default;<br/>Lance table on store: lance<br/>one store of record, single copy"]
     end
     subgraph READ["Read path"]
         Q["query"] --> KNN["vector kNN leg<br/>(sqlite-vec default,<br/>Lance opt-in)"]
         Q --> BM25["lexical BM25 leg"]
-        KNN ~~~ BM25
         KNN --> RRF["RRF fuse<br/>(k=61)"]
         BM25 --> RRF
         RRF --> TOPK["top-k<br/>+ explanation record"]
     end
-    APPEND ~~~ Q
 
     style SQLITE fill:#e8f0fe,stroke:#2160fd,color:#111
     style VEC fill:#e8f0fe,stroke:#2160fd,color:#111
