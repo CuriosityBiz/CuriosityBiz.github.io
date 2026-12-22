@@ -1,30 +1,42 @@
 /**
- * Curiosity Labs — Dyte-recipe design system.
+ * Curiosity Labs theme: graphite, off-white, signal orange.
  *
- * Design tokens (owner spec):
- *   primary            #2160fd  (blue — buttons, links, highlights)
- *   accent             #f13e1b  (orange — RARE: badges, tiny highlights only)
- *   light background   #f9f9f9  + subtle graph-paper grid
- *   dark background    #191919  + same grid, tuned line opacity
- *   surfaces/cards     white (light) / #202124 (dark), radius ~20px,
- *                      thin border #dadde1 / rgba(249,249,249,.12), soft shadow
- *   typography         IBM Plex Mono site-wide (owner ask — mono lockup look;
- *                      headings, body, code all Plex Mono)
- * Light is the default theme; dark stays available via the toggle and is
- * tuned to look equally intentional.
+ * Owner pasted-theme spec (2026-12):
+ *   signal orange      #ff5a1f (decoration and fills; graphite text on it)
+ *   primary ramp       dark-orange ramp for links/buttons on light
+ *   light background   #f4f4f2 on white surfaces
+ *   dark theme         #141618 / #1e2124 surfaces, #ff7a47 primary
+ *   typography         Archivo base, IBM Plex Mono mono
+ *   radius             --ifm-global-radius: 2px
+ * Retained from the previous design system: card/deck component tokens
+ * (--cl-*), the orange secondary ramp, and all component/layout CSS below.
  */
 
-:root {
-  /* ---- Primary ramp around #2160fd ---- */
-  --ifm-color-primary: #2160fd;
-  --ifm-color-primary-dark: #1a4ed4;
-  --ifm-color-primary-darker: #1746c4;
-  --ifm-color-primary-darkest: #133aa1;
-  --ifm-color-primary-light: #3d74fd;
-  --ifm-color-primary-lighter: #4d7efd;
-  --ifm-color-primary-lightest: #6690fd;
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=IBM+Plex+Mono&display=swap');
 
-  /* ---- Orange accent #f13e1b — rare use only (badges, dots) ---- */
+:root {
+  --cl-signal: #ff5a1f; /* decoration and fills; use graphite text on it */
+
+  --ifm-color-primary: #b23c0b;
+  --ifm-color-primary-dark: #a0360a;
+  --ifm-color-primary-darker: #973309;
+  --ifm-color-primary-darkest: #7d2a08;
+  --ifm-color-primary-light: #c4420c;
+  --ifm-color-primary-lighter: #cd450d;
+  --ifm-color-primary-lightest: #e74e0e;
+
+  --ifm-background-color: #f4f4f2;
+  --ifm-background-surface-color: #ffffff;
+  --ifm-font-color-base: #141618;
+  --ifm-color-content-secondary: #5a5f63;
+
+  --ifm-font-family-base: 'Archivo', system-ui, sans-serif;
+  --ifm-font-family-monospace: 'IBM Plex Mono', ui-monospace, monospace;
+  --ifm-global-radius: 2px;
+
+  /* ---- Retained tokens from the previous design system ---- */
+
+  /* Orange secondary #f13e1b — rare use (badges, dots) */
   --ifm-color-secondary: #f13e1b;
   --ifm-color-secondary-dark: #d93414;
   --ifm-color-secondary-darker: #c82f12;
@@ -33,8 +45,7 @@
   --ifm-color-secondary-lighter: #f46448;
   --ifm-color-secondary-lightest: #f67d65;
 
-  /* ---- Light-first surfaces ---- */
-  --ifm-background-color: #f9f9f9;
+  /* ---- Surfaces ---- */
   --cl-card-bg: #ffffff;
   --cl-card-border: #dadde1;
   --cl-card-shadow:
@@ -43,35 +54,35 @@
   --cl-card-shadow-hover:
     0 2px 4px rgba(16, 24, 40, 0.06),
     0 8px 24px rgba(33, 96, 253, 0.12);
-  --cl-grid-line: rgba(25, 25, 25, 0.055);
+  --cl-grid-line: rgba(20, 22, 24, 0.055);
   --cl-art-line: #c9ced6;
   --cl-art-fill: #eef1f5;
-  --cl-badge-bg: rgba(241, 62, 27, 0.1);
-  --cl-pill-active-bg: rgba(33, 96, 253, 0.1);
+  --cl-badge-bg: rgba(255, 90, 31, 0.1);
+  --cl-pill-active-bg: rgba(178, 60, 11, 0.1);
 
-  /* ---- Typography: IBM Plex Mono site-wide (mono lockup look). ----
-     Monospace-capable fallbacks keep the site legible offline. ---- */
-  --ifm-font-family-base:
-    'IBM Plex Mono', ui-monospace, 'SF Mono', 'SFMono-Regular', Menlo,
-    Consolas, 'Liberation Mono', monospace;
+  /* ---- Typography: Archivo base (headings follow base), Plex Mono code ---- */
   --ifm-heading-font-family: var(--ifm-font-family-base);
-  --ifm-font-family-monospace: var(--ifm-font-family-base);
   --ifm-font-size-base: 17px;
 
   --ifm-code-font-size: 95%;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
 }
 
-/* ---- Dark theme: same language, tuned — never inverted-by-accident ---- */
 [data-theme='dark'] {
-  /* Primary lightened for text/links on dark; the blue CTA stays #2160fd */
-  --ifm-color-primary: #6b9aff;
-  --ifm-color-primary-dark: #5288f7;
-  --ifm-color-primary-darker: #467ceb;
-  --ifm-color-primary-darkest: #3567d1;
-  --ifm-color-primary-light: #84adff;
-  --ifm-color-primary-lighter: #93b7ff;
-  --ifm-color-primary-lightest: #adc7ff;
+  --ifm-color-primary: #ff7a47;
+  --ifm-color-primary-dark: #ff6529;
+  --ifm-color-primary-darker: #ff5b1a;
+  --ifm-color-primary-darkest: #e74400;
+  --ifm-color-primary-light: #ff8f65;
+  --ifm-color-primary-lighter: #ff9974;
+  --ifm-color-primary-lightest: #ffb9a0;
+
+  --ifm-background-color: #141618;
+  --ifm-background-surface-color: #1e2124;
+  --ifm-font-color-base: #f4f4f2;
+  --ifm-color-content-secondary: #b5b9bc;
+
+  /* ---- Retained tokens from the previous design system ---- */
 
   --ifm-color-secondary: #f13e1b;
   --ifm-color-secondary-dark: #f13e1b;
@@ -81,20 +92,19 @@
   --ifm-color-secondary-lighter: #f46448;
   --ifm-color-secondary-lightest: #f67d65;
 
-  --ifm-background-color: #191919;
-  --cl-card-bg: #202124;
-  --cl-card-border: rgba(249, 249, 249, 0.12);
+  --cl-card-bg: #1e2124;
+  --cl-card-border: rgba(244, 244, 242, 0.12);
   --cl-card-shadow:
     0 1px 2px rgba(0, 0, 0, 0.4),
     0 4px 16px rgba(0, 0, 0, 0.3);
   --cl-card-shadow-hover:
     0 2px 4px rgba(0, 0, 0, 0.5),
-    0 8px 24px rgba(33, 96, 253, 0.25);
-  --cl-grid-line: rgba(249, 249, 249, 0.05);
+    0 8px 24px rgba(255, 90, 31, 0.25);
+  --cl-grid-line: rgba(244, 244, 242, 0.05);
   --cl-art-line: #3c3f45;
   --cl-art-fill: #2a2b2f;
-  --cl-badge-bg: rgba(241, 62, 27, 0.16);
-  --cl-pill-active-bg: rgba(107, 154, 255, 0.16);
+  --cl-badge-bg: rgba(255, 90, 31, 0.16);
+  --cl-pill-active-bg: rgba(255, 122, 71, 0.16);
 
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
 }
