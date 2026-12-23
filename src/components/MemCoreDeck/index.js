@@ -28,6 +28,16 @@ import styles from './styles.module.css';
  * docs/design.md, eval/RESULTS.md at commit c427bc5 — the sharing slide
  * follows the landed cluster sync at dc07066, PR #19) and the loci repo.
  * Source lines are printed on the slides that carry numbers.
+ *
+ * Storyboard v2: the deck now tells one person's story — Aisha, a
+ * fictional backend engineer — across one timeline (a bad Monday, the
+ * turn that afternoon, six weeks later, next Monday). Headlines, bodies
+ * and the bridge lines are verbatim from the approved storyboard; time
+ * words like "found in seconds" and "six weeks later" are approved
+ * scene texture, not measured claims, so they stay out of Source lines.
+ * No product names as hero text, no engine jargon on slides, sync stays
+ * hand-run ("on sync"), and numbers read as human phrases (~6 in 10,
+ * 1st or 2nd, 68 / 68, 78 sessions).
  */
 
 const SLIDES = [
@@ -49,73 +59,93 @@ const DESIGN_URL =
   'https://github.com/CuriosityBiz/mem-core/blob/dc070660ffd9908c0ff9d7877aea4ed6ab7695ac/docs/design.md';
 const REPO_URL = 'https://github.com/CuriosityBiz/mem-core';
 
-/* Slide 4 — hybrid retrieval (mermaid). LR on wide screens; TB on narrow
-   ones so the labels stay legible at phone width. */
-const RETRIEVAL_LR = `flowchart LR
-  Q["your question"] --> E["embed query"]
-  E --> V["vector leg<br/>exact kNN<br/>2× top-k"]
-  Q --> L["lexical leg<br/>BM25 full text<br/>2× top-k"]
-  V --> R["RRF fuse<br/>k = 61<br/>ranks, not scores"]
-  L --> R
-  R --> H["top-k hits"]
-  R -.-> X["explanation record<br/>both leg lists<br/>fused order"]
-  class V,E blue
-  class L orange
-  class X neutral
+/* Slide 3 — the turn: one memory store under the agent (mermaid), the
+   deck's smallest diagram. She saves what she said, as she said it, into
+   plain text; nothing here watches anything — the save is hers. */
+const STORE_LR = `flowchart LR
+  A["Aisha's agent"] -->|"save · as she said it"| S["memory store — plain text"]
+  class A blue
+  class S orange
 `;
-const RETRIEVAL_TB = `flowchart TB
-  Q["your question"] --> E["embed query"]
-  E --> V["vector leg<br/>exact kNN<br/>2× top-k"]
-  Q --> L["lexical leg<br/>BM25 full text<br/>2× top-k"]
-  V --> R["RRF fuse<br/>k = 61<br/>ranks, not scores"]
-  L --> R
-  R --> H["top-k hits"]
-  R -.-> X["explanation record<br/>both leg lists<br/>fused order"]
-  class V,E blue
-  class L orange
-  class X neutral
+const STORE_TB = `flowchart TB
+  A["Aisha's agent"] -->|"save · as she said it"| S["memory store — plain text"]
+  class A blue
+  class S orange
 `;
 
-/* Slide 5 — the storage story (mermaid), high level only: verbatim
-   text is the durable truth; every search helper is derived from it and
-   rebuildable at any time. No store or engine names on the slide. */
+/* Slide 4 — hybrid recall (mermaid), plain English only: her question is
+   searched by meaning and by the exact term, and both ranked lists join
+   into one ranked answer. LR on wide screens; TB on narrow ones so the
+   labels stay legible at phone width. No engine names on the slide. */
+const RECALL_LR = `flowchart LR
+  Q["her question"] --> M["search by meaning"]
+  Q --> T["search by the exact term"]
+  M --> R["one ranked answer"]
+  T --> R
+  class Q blue
+  class M,T orange
+  class R blue
+`;
+const RECALL_TB = `flowchart TB
+  Q["her question"] --> M["search by meaning"]
+  Q --> T["search by the exact term"]
+  M --> R["one ranked answer"]
+  T --> R
+  class Q blue
+  class M,T orange
+  class R blue
+`;
+
+/* Slide 5 — the survival story (mermaid), high level only: her memories
+   are plain text on her own disk, kept; every search index rebuilds from
+   that text, so search stays fast and recall works after any tool
+   change. No store or engine names on the slide. */
 const TRUTH_LR = `flowchart LR
-  M["your memories<br/>plain text"] -->|"kept, versioned"| D["durable store<br/>your text lives here"]
-  M -->|"indexed so search<br/>stays instant"| S["lexical + meaning search"] -->|"answers"| R["recall"]
+  M["her memories"] --> K["plain text, kept"]
+  K --> S["search that stays fast"]
+  S --> R["recall"]
   class M blue
-  class D neutral
+  class K neutral
   class S orange
   class R blue
 `;
 
 const TRUTH_TB = `flowchart TB
-  M["your memories<br/>plain text"] -->|"kept, versioned"| D["durable store<br/>your text lives here"]
-  M -->|"indexed so search<br/>stays instant"| S["lexical + meaning search"] -->|"answers"| R["recall"]
+  M["her memories"] --> K["plain text, kept"]
+  K --> S["search that stays fast"]
+  S --> R["recall"]
   class M blue
-  class D neutral
+  class K neutral
   class S orange
   class R blue
 `;
 
-/* Slide 7 — the sharing HOW (mermaid), high level only: two local stores
-   and one shared git repo between them. A save is local and lands at
-   once; sync is a separate, hand-run push/pull cycle, so the edge labels
-   say "on sync", never "automatically". The guard/outbox/judge internals
-   stay in protocols.md; the slide keeps its two Source links. */
-const SHARING_CYCLE_LR = `flowchart LR
-  LS["your local store"] -->|"push · on sync"| CL["memory cluster<br/>one shared git repo"]
-  CL -->|"pull · on sync"| FR["friend's local store"]
-  CL -->|"pull · on sync"| LS
-  class LS,CL blue
-  class FR neutral
+/* Slide 7 — the sharing story (mermaid), high level only: two stores and
+   one shared cluster between them. A save is local and lands at once;
+   sync is a separate, hand-run push/pull cycle, so the edge labels say
+   "on sync", never "automatically". The fun beat: the teammate's agent
+   grabbed the same memory from the shared cluster. No git, no "local
+   store" wording in the labels; no secrets or deletion talk. The
+   guard/outbox/judge internals stay in protocols.md; the slide keeps its
+   two Source links. */
+const SHARE_LR = `flowchart LR
+  AS["Aisha's store"] -->|"push · on sync"| CL["shared cluster"]
+  CL -->|"pull · on sync"| TS["teammate's store"]
+  CL -->|"pull · on sync"| AS
+  CL -.->|"on sync"| TA["teammate's agent"]
+  TA -->|"pulls the same memory<br/>grabbed from the shared cluster"| TS
+  class AS,CL blue
+  class TS,TA neutral
 `;
 
-const SHARING_CYCLE_TB = `flowchart TB
-  LS["your local store"] -->|"push · on sync"| CL["memory cluster<br/>one shared git repo"]
-  CL -->|"pull · on sync"| FR["friend's local store"]
-  CL -->|"pull · on sync"| LS
-  class LS,CL blue
-  class FR neutral
+const SHARE_TB = `flowchart TB
+  AS["Aisha's store"] -->|"push · on sync"| CL["shared cluster"]
+  CL -->|"pull · on sync"| TS["teammate's store"]
+  CL -->|"pull · on sync"| AS
+  CL -.->|"on sync"| TA["teammate's agent"]
+  TA -->|"pulls the same memory<br/>grabbed from the shared cluster"| TS
+  class AS,CL blue
+  class TS,TA neutral
 `;
 
 
@@ -600,120 +630,128 @@ export default function MemCoreDeck() {
         </div>
       )}
 
-      <Slide id="hook" index={0} kicker="The problem" className={styles.slideHook}>
+      <Slide id="hook" index={0} kicker="Monday, 9:40 a.m." className={styles.slideHook}>
         <h1 className={styles.headlineXl}>
-          Your AI
+          Her agent
           <br />
-          forgets everything.
+          forgot the migration.
         </h1>
         <p className={styles.lede}>
-          Every session starts from zero. The context dies with the window. The
-          useful knowledge never accumulates.
+          Aisha spent last week moving a payment service with her coding
+          agent. On Monday it asked her to start from the beginning.
+        </p>
+        <p className={styles.bridge}>
+          It was not a one-off. It was the fourth time.
         </p>
       </Slide>
 
-      <Slide id="problem" index={1} kicker="The problem, sharpened">
-        <h2 className={styles.headline}>Three pains, every single day.</h2>
+      <Slide id="problem" index={1} kicker="The same Monday">
+        <h2 className={styles.headline}>Three things went wrong before lunch.</h2>
         <div className={styles.cards}>
           <div className={styles.card}>
             <span className={styles.cardIndex}>01</span>
-            <h3 className={styles.cardTitle}>Re-explaining</h3>
-            <p className={styles.cardText}>
-              The same context, retyped into every new chat.
-            </p>
+            <h3 className={styles.cardTitle}>Retyping</h3>
+            <p className={styles.cardText}>She retyped the same context.</p>
           </div>
           <div className={styles.card}>
             <span className={styles.cardIndex}>02</span>
             <h3 className={styles.cardTitle}>Stale facts</h3>
             <p className={styles.cardText}>
-              Flat stores give no sense of time and no way to tell a current
-              fact from a stale one.
+              Old notes came back as confident answers.
             </p>
           </div>
           <div className={styles.card}>
             <span className={styles.cardIndex}>03</span>
-            <h3 className={styles.cardTitle}>Islands</h3>
+            <h3 className={styles.cardTitle}>Scattered</h3>
             <p className={styles.cardText}>
-              Knowledge stuck in one tool. Memory that cannot leave its MCP
-              server helps no one else.
+              The team's knowledge sat in six chat threads and one teammate's
+              head.
             </p>
           </div>
         </div>
+        <p className={styles.bridge}>
+          That afternoon she gave her agent one place to remember.
+        </p>
       </Slide>
 
       <Slide
         id="solution"
         index={2}
         kicker="The solution"
-        className={styles.slideHero}
+        className={`${styles.slideHero} ${styles.slideTurn}`}
         background={<MemoryClusters />}>
-        <p className={styles.heroWord}>mem-core</p>
-        <h2 className={styles.headline}>A local-first, durable memory store for AI assistants.</h2>
-        <ul className={styles.pills}>
-          <li>Verbatim text</li>
-          <li>Typed links</li>
-          <li>Measured recall</li>
-        </ul>
+        <h2 className={styles.headline}>One memory store under her agent.</h2>
+        <p className={styles.body}>
+          Aisha points it at her project sessions. Decisions, incident notes,
+          and what was tried all go in as plain text.
+        </p>
+        <MermaidDiagram
+          wide={STORE_LR}
+          narrow={STORE_TB}
+          label="Aisha's agent saves what she said, as she said it, into one memory store as plain text"
+        />
+        <p className={styles.bridge}>
+          Six weeks later, she asks it the question from Monday.
+        </p>
       </Slide>
 
       <Slide id="how" index={3} kicker="How it works" className={styles.slideDiagram}>
-        <h2 className={styles.headline}>Two legs, one honest answer.</h2>
+        <h2 className={styles.headline}>It found the decision in seconds.</h2>
         <p className={styles.body}>
-          An exact vector leg and a BM25 lexical leg, fused by deterministic
-          RRF with k = 61. Ranks, not scores, so the legs never need
-          calibration.
+          It searches by meaning and by the exact term, then ranks both lists
+          together. Every answer says why each memory showed up.
         </p>
         <MermaidDiagram
-          wide={RETRIEVAL_LR}
-          narrow={RETRIEVAL_TB}
-          label="Query is embedded and searched by a vector leg and a lexical leg; both ranked lists are fused by RRF with k = 61 into top-k hits, with an explanation record"
+          wide={RECALL_LR}
+          narrow={RECALL_TB}
+          label="Her question goes to two searches at once, by meaning and by the exact term, and both ranked lists join into one ranked answer"
         />
+        <p className={styles.bridge}>
+          Finding it is only half the job. It has to still be there after
+          every change.
+        </p>
       </Slide>
 
       <Slide id="storage" index={4} kicker="Built to last" className={styles.slideDiagram}>
-        <h2 className={styles.headline}>Text is the truth. Search is derived.</h2>
+        <h2 className={styles.headline}>Her notes outlived every tool change.</h2>
         <p className={styles.body}>
-          Your memories are kept as plain, verbatim text, forever; everything
-          else — the search helpers — is rebuildable from it at any time.
+          Aisha switched editors and reinstalled her machine. Her memories are
+          plain text on her own disk, and every search index rebuilds from
+          them.
         </p>
         <MermaidDiagram
           wide={TRUTH_LR}
           narrow={TRUTH_TB}
-          label="Your memories are kept as plain text, versioned in a durable store; the same text is also indexed so lexical and meaning search stays instant and answers recall"
+          label="Her memories are kept as plain text; every search index rebuilds from that text, so search stays fast and recall still works"
         />
+        <p className={styles.bridge}>
+          A base that survives should also keep itself tidy.
+        </p>
       </Slide>
 
       <Slide id="features" index={5} kicker="Smart features">
-        <h2 className={styles.headline}>Clever where it counts. Silent where it matters.</h2>
+        <h2 className={styles.headline}>It keeps its own knowledge base tidy.</h2>
         <ul className={styles.bigList}>
           <li>
-            <strong>Dedup judge, opt in.</strong> An LLM links duplicates only
-            when you turn it on. Default: off. Writing a memory stays LLM-free.
+            Duplicate notes get linked, but only when she turns that on.
           </li>
-          <li>
-            <strong>Supersedes and tombstones.</strong> Fresh facts win over
-            stale ones; a delete travels as a tombstone.
-          </li>
-          <li>
-            <strong>Occurrences.</strong> A record of what you actually saw.
-          </li>
-          <li>
-            <strong>Explanation records.</strong> Every recall says why each
-            memory surfaced.
-          </li>
+          <li>Every recall can explain itself.</li>
         </ul>
+        <p className={styles.bridge}>
+          A tidy base is worth more when her teammate can use it too.
+        </p>
       </Slide>
 
       <Slide id="sharing" index={6} kicker="Sharing" className={styles.slideDiagram}>
-        <h2 className={styles.headline}>Share a memory space. With anyone.</h2>
+        <h2 className={styles.headline}>Her teammate got the same facts.</h2>
         <p className={styles.body}>
-          Friends, teammates, whole companies — everyone keeps a full local
-          store and syncs both ways with one shared git repo.
+          Each of them keeps a full copy on their own machine. When she runs
+          sync, the same memories arrive on both.
         </p>
         <MermaidDiagram
-          wide={SHARING_CYCLE_LR}
-          narrow={SHARING_CYCLE_TB}
-          label="On sync, your local store pushes to the memory cluster — one shared git repo — and pulls back the other way; a friend's local store syncs with the same cluster in both directions"
+          wide={SHARE_LR}
+          narrow={SHARE_TB}
+          label="On sync, Aisha's store pushes to the shared cluster and pulls back; her teammate's store pulls from the same cluster, and the teammate's agent grabs the same memory into the teammate's store"
         />
         <Source href={`${DESIGN_URL}#13-clusters--sharing-memories-over-git-stages-o--j`}>
           design.md &sect;13: clusters, the git-native sync
@@ -721,46 +759,55 @@ export default function MemCoreDeck() {
         <Source href="/projects/mem-core/architecture/protocols#sharing--the-exchange-port">
           protocols.md: Sharing &mdash; the Exchange port
         </Source>
+        <p className={styles.bridge}>
+          Does it really find the right memory, or does it just sound sure?
+        </p>
       </Slide>
 
       <Slide id="trust" index={7} kicker="Why trust it">
-        <h2 className={styles.headline}>Features land only when measured.</h2>
+        <h2 className={styles.headline}>Measured on real work, not vibes.</h2>
         <div className={styles.metrics}>
           <div className={styles.metric}>
             <span className={styles.metricLabel}>Finds the right memory</span>
             <span className={styles.metricValue}>~6 in 10</span>
             <span className={styles.metricNote}>
-              the right memory lands in the top 3 suggestions — up from ~5 in
-              10 with meaning search alone
+              the right memory lands in the top three suggestions on real
+              sessions
             </span>
           </div>
           <div className={styles.metric}>
-            <span className={styles.metricLabel}>Ranked right</span>
+            <span className={styles.metricLabel}>Ranked near the top</span>
             <span className={styles.metricValue}>1st or 2nd</span>
             <span className={styles.metricNote}>
-              the best match is usually the first or second thing you see
-              (measured, better than chance with statistical confidence)
+              the best match is usually the first or second thing you see —
+              measured, not guessed
             </span>
           </div>
           <div className={styles.metric}>
-            <span className={styles.metricLabel}>Predictable answers</span>
+            <span className={styles.metricLabel}>Same answers, any storage</span>
             <span className={styles.metricValue}>68 / 68</span>
             <span className={styles.metricNote}>
-              switching storage never changes what you get: the same top-3
-              answers on all 68 test questions
+              switching storage never changes what you get — the same answers
+              on all 68 test questions
             </span>
           </div>
         </div>
         <p className={styles.body}>
-          Measured on 78 real sessions, a 229-chunk corpus, 68 QA pairs — and
-          the limits are written down: with 61 scorable pairs, effects below
-          ~10 points stay invisible.
+          On 78 real sessions, the right memory came up about six times in
+          ten. What we could not prove is written down too.
         </p>
         <Source href={RESULTS_URL}>eval/RESULTS.md &middot; design.md &sect;8 honest limits</Source>
+        <p className={styles.bridge}>
+          Aisha's agent got this in three commands. So can yours.
+        </p>
       </Slide>
 
       <Slide id="quickstart" index={8} kicker="Quick start">
-        <h2 className={styles.headline}>Three commands.</h2>
+        <h2 className={styles.headline}>Three commands to give your agent a memory.</h2>
+        <p className={styles.body}>
+          Install it, feed it a session transcript, ask it a question. The
+          answer comes with the reasons why.
+        </p>
         <ol className={styles.commands}>
           <li>
             <span className={styles.cmdLabel}>install</span>
@@ -776,17 +823,18 @@ export default function MemCoreDeck() {
           </li>
         </ol>
         <Source href="/projects/mem-core/quick-start">mem-core quick start</Source>
+        <p className={styles.bridge}>So what changes next Monday?</p>
       </Slide>
 
-      <Slide id="close" index={9} kicker="The close" className={styles.slideHero}>
+      <Slide id="close" index={9} kicker="Next Monday, 9:00 a.m." className={styles.slideHero}>
         <h2 className={styles.headlineXl}>
-          Memory that
+          Next Monday,
           <br />
-          outlives the session.
+          her agent already knew.
         </h2>
         <p className={styles.lede}>
-          An MCP connector is the first intended implementation. Plug it into
-          your AI client and it remembers.
+          It opened with the migration decision, the incident notes, and the
+          rejections ready. It remembered, because she gave it a place to.
         </p>
         <div className={styles.links}>
           <Link className={styles.linkPrimary} to="/projects/mem-core">
