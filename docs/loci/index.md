@@ -34,8 +34,22 @@ parameters:
 | --- | --- |
 | `loci_status` | Memory store statistics (counts + path). |
 | `loci_recall` | Hybrid retrieval — vector + lexical legs, RRF fusion — with an explanation record. |
-| `loci_save` | Ingest a single piece of content (verbatim, through the Storer). |
+| `loci_save` | Ingest a single piece of content (verbatim, through the Storer), with optional `topic`, `category` and `subcategory`. |
 | `loci_fetch` | Retrieve full content by memory id. |
+
+`loci_save` accepts optional `topic`, `category` and `subcategory`. The agent
+saving a memory names a topic — and a category when useful — at save time;
+the taxonomy stub in mem-core never calls a model, and provenance derivation
+and "uncategorized" stay the fallbacks. An empty or blank topic falls back to
+the project slug ("uncategorized" if that folds away), and topics are
+slug-folded (≤60 chars, layout slugify) so the stored topic, the recall
+header and the cluster folder always agree; categories and sub-categories are
+stripped, never empty strings, and a sub-category without a category is
+dropped (folder-depth rule). Ids are content hashes, so an identical re-save
+returns the same id and keeps the first topic and category — taxonomy is a
+first-save decision; there is no rename path. In the cluster repo,
+layout-v2 paths are `topic → category → sub-category → <memory_id>.md`, with
+unset levels absent.
 
 ## Skills
 
