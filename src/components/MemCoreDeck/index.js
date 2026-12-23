@@ -50,33 +50,6 @@ const DESIGN_URL =
   'https://github.com/CuriosityBiz/mem-core/blob/dc070660ffd9908c0ff9d7877aea4ed6ab7695ac/docs/design.md';
 const REPO_URL = 'https://github.com/CuriosityBiz/mem-core';
 
-function ArrowMarkers() {
-  return (
-    <defs>
-      <marker
-        id="deck-arrow"
-        viewBox="0 0 10 10"
-        refX="9"
-        refY="5"
-        markerWidth="8"
-        markerHeight="8"
-        orient="auto-start-reverse">
-        <path className={styles.dgArrowHead} d="M0 0 L10 5 L0 10 z" />
-      </marker>
-      <marker
-        id="deck-arrow-accent"
-        viewBox="0 0 10 10"
-        refX="9"
-        refY="5"
-        markerWidth="8"
-        markerHeight="8"
-        orient="auto-start-reverse">
-        <path className={styles.dgArrowHeadAccent} d="M0 0 L10 5 L0 10 z" />
-      </marker>
-    </defs>
-  );
-}
-
 /* Slide 4 — hybrid retrieval (mermaid). LR on wide screens; TB on narrow
    ones so the labels stay legible at phone width. */
 const RETRIEVAL_LR = `flowchart LR
@@ -297,81 +270,6 @@ function MemoryClusters() {
   );
 }
 
-/* Slide 7 — sharing: members sync both ways with a memory cluster —
-   one shared git repo per group. Wide: a ring around the centre. Phone: a
-   two-by-two of members around a taller centre so the labels stay >= 16px
-   at 390px. */
-function SharingDiagram() {
-  const isNarrow = useNarrow();
-  const members = isNarrow
-    ? [
-        {x: 12, y: 30, w: 178, h: 74, label: 'you'},
-        {x: 210, y: 30, w: 178, h: 74, label: 'a friend'},
-        {x: 12, y: 316, w: 178, h: 74, label: 'teammate'},
-        {x: 210, y: 316, w: 178, h: 74, label: 'whole company'},
-      ]
-    : [
-        {x: 30, y: 40, w: 200, h: 80, label: 'you'},
-        {x: 670, y: 40, w: 200, h: 80, label: 'a friend'},
-        {x: 30, y: 280, w: 200, h: 80, label: 'teammate'},
-        {x: 650, y: 280, w: 230, h: 80, label: 'whole company'},
-      ];
-  const centre = isNarrow
-    ? {x: 60, y: 170, w: 280, h: 100, top: 170, bottom: 270, left: 60, right: 340}
-    : {x: 260, y: 140, w: 380, h: 120, top: 140, bottom: 260, left: 260, right: 640};
-  // edge endpoints: member edge → centre edge, per member position
-  const edge = (m) => {
-    if (isNarrow) {
-      return m.y < 200
-        ? [[m.x + m.w / 2, m.y + m.h, centre.x + (m.x < 200 ? 90 : 190), centre.top]]
-        : [[m.x + m.w / 2, m.y, centre.x + (m.x < 200 ? 90 : 190), centre.bottom]];
-    }
-    return m.y < 200
-      ? m.x < 400
-        ? [[m.x + m.w, m.y + m.h / 2, centre.left, 170]]
-        : [[m.x, m.y + m.h / 2, centre.right, 170]]
-      : m.x < 400
-        ? [[m.x + m.w, m.y + m.h / 2, centre.left, 230]]
-        : [[m.x, m.y + m.h / 2, centre.right, 230]];
-  };
-  return (
-    <svg
-      className={`${styles.diagram} ${isNarrow ? styles.diagramPhone : ''}`}
-      viewBox={isNarrow ? '0 0 400 420' : '0 30 900 340'}
-      role="img"
-      aria-label="You, a teammate, a friend and a whole company each keep a full local store and sync it both ways with a memory cluster — one shared git repo">
-      <ArrowMarkers />
-      <rect className={styles.dgBoxPrimaryFill} x={centre.x} y={centre.y} width={centre.w} height={centre.h} rx="20" />
-      <text className={styles.dgTextBold} x={centre.x + centre.w / 2} y={centre.y + 50} textAnchor="middle">
-        <tspan x={centre.x + centre.w / 2} dy="0">memory cluster</tspan>
-        <tspan x={centre.x + centre.w / 2} dy="34" className={styles.dgSmallBold}>one shared git repo</tspan>
-      </text>
-      {members.map((m) => (
-        <g key={m.label}>
-          <rect className={styles.dgBox} x={m.x} y={m.y} width={m.w} height={m.h} rx="18" />
-          <text className={styles.dgText} x={m.x + m.w / 2} y={m.y + m.h / 2 + 9} textAnchor="middle">
-            {m.label}
-          </text>
-        </g>
-      ))}
-      {members.map((m, i) => {
-        const [[x1, y1, x2, y2]] = edge(m);
-        return (
-          <line
-            key={`e${i}`}
-            className={styles.dgEdgePrimary}
-            x1={x1}
-            y1={y1}
-            x2={x2}
-            y2={y2}
-            markerStart="url(#deck-arrow)"
-            markerEnd="url(#deck-arrow)"
-          />
-        );
-      })}
-    </svg>
-  );
-}
 
 function Slide({id, index, kicker, children, className, background}) {
   return (
@@ -844,7 +742,12 @@ export default function MemCoreDeck() {
           memories — sync over git. Deletion is final: a deleted file is the
           delete order, no tombstones. Secrets stay home.
         </p>
-        <SharingDiagram />
+        <p className={styles.body}>
+          You, a friend, a teammate, a whole company — every member keeps a
+          full local store and syncs both ways with the memory cluster: one
+          shared git repo per group. Each member reads and writes the same
+          memories, and changes reach everyone on the next sync.
+        </p>
         <MermaidDiagram
           wide={SHARING_CYCLE_LR}
           narrow={SHARING_CYCLE_TB}
