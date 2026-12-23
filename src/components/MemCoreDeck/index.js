@@ -738,15 +738,8 @@ export default function MemCoreDeck() {
       <Slide id="sharing" index={6} kicker="Sharing" className={styles.slideDiagram}>
         <h2 className={styles.headline}>Share a memory space. With anyone.</h2>
         <p className={styles.body}>
-          Friends, teammates, whole companies: clusters — groups of related
-          memories — sync over git. Deletion is final: a deleted file is the
-          delete order, no tombstones. Secrets stay home.
-        </p>
-        <p className={styles.body}>
-          You, a friend, a teammate, a whole company — every member keeps a
-          full local store and syncs both ways with the memory cluster: one
-          shared git repo per group. Each member reads and writes the same
-          memories, and changes reach everyone on the next sync.
+          Friends, teammates, whole companies — everyone keeps a full local
+          store and syncs both ways with one shared git repo.
         </p>
         <MermaidDiagram
           wide={SHARING_CYCLE_LR}
@@ -759,11 +752,6 @@ export default function MemCoreDeck() {
         <Source href="/projects/mem-core/architecture/protocols#sharing--the-exchange-port">
           protocols.md: Sharing &mdash; the Exchange port
         </Source>
-        <ul className={`${styles.pills} ${styles.pillsCompact}`}>
-          <li>Changes propagate</li>
-          <li>Deletes are final</li>
-          <li>Secrets stay home</li>
-        </ul>
       </Slide>
 
       <Slide id="trust" index={7} kicker="Why trust it">
