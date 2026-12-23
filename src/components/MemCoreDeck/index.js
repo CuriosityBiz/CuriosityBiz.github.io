@@ -142,6 +142,35 @@ const STORAGE_TB = `flowchart TB
   class LF orange
 `;
 
+/* Slide 7 — the sharing HOW (mermaid): one sync cycle, two directions. A
+   save is local and lands at once; sync is a separate, hand-run push/pull
+   cycle, so the edge labels say "on sync", never "automatically". */
+const SHARING_CYCLE_LR = `flowchart LR
+  subgraph YOU["your machine"]
+    direction TB
+    LS["local store<br/>canonical, verbatim"]
+    OG["secret guard + outbox<br/>scanned before anything leaves"]
+  end
+  LS -->|"save"| OG
+  OG -->|"push · commits<br/>on sync"| CL["memory cluster<br/>one shared git repo"]
+  CL -->|"pull · deletions first<br/>import re-embeds · on sync"| FR["friend's local store"]
+  J["judge<br/>off by default"] -.->|"judges imported<br/>duplicates (opt-in)"| FR
+  class LS,OG,CL blue
+  class FR neutral
+  class J orange
+`;
+
+const SHARING_CYCLE_TB = `flowchart TB
+  LS["local store<br/>canonical, verbatim"]
+  LS -->|"save"| OG["secret guard + outbox<br/>scanned before anything leaves"]
+  OG -->|"push · commits<br/>on sync"| CL["memory cluster<br/>one shared git repo"]
+  CL -->|"pull · deletions first<br/>import re-embeds · on sync"| FR["friend's local store"]
+  J["judge<br/>off by default"] -.->|"judges imported<br/>duplicates (opt-in)"| FR
+  class LS,OG,CL blue
+  class FR neutral
+  class J orange
+`;
+
 
 /* ---- Mermaid, per colour mode ------------------------------------------ */
 /* The site config carries the shared base theme (fonts, spacing, sizes).
@@ -340,107 +369,6 @@ function SharingDiagram() {
           />
         );
       })}
-    </svg>
-  );
-}
-
-/* Slide 7 — the sharing HOW: one sync cycle, two directions. A save is
-   local and lands at once; sync is a separate, hand-run push/pull cycle,
-   so the legs say "on sync", never "automatically". Wide: one strip with
-   the return pull routed underneath. The strip needs ~720px of content
-   width for its 20px labels to render >= 16px; with the 300px docs
-   sidebar the page only has that from ~1274px viewport up, so below that
-   (like the mermaid LR graphs, which fold under 1000px) the strip folds
-   top-to-bottom. */
-const SYNC_ARIA =
-  'How cluster sync works: a save lands in your local store at once and passes the secret guard on its way to the outbox; on sync — a separate, hand-run cycle — mem-core pushes commits to the memory cluster, one shared git repo, and pulls back the other way: deletions land first, imports re-embed locally, and the judge is optional, off by default.';
-
-function SharingCycle() {
-  const isNarrow = useNarrow(1273);
-  if (isNarrow) {
-    return (
-      <svg
-        className={`${styles.diagram} ${styles.cycle} ${styles.cyclePhone}`}
-        viewBox="0 0 400 474"
-        role="img"
-        aria-label={SYNC_ARIA}>
-        <ArrowMarkers />
-        {/* local leg, folded top to bottom */}
-        <line className={styles.dgEdge} x1="215" y1="62" x2="215" y2="92" markerEnd="url(#deck-arrow)" />
-        <text className={styles.dgSmall} x="229" y="82">save</text>
-        <line className={styles.dgEdge} x1="215" y1="166" x2="215" y2="196" markerEnd="url(#deck-arrow)" />
-        {/* sync legs */}
-        <line className={styles.dgEdgePrimary} x1="215" y1="248" x2="215" y2="292" markerEnd="url(#deck-arrow)" />
-        <text className={styles.dgSmall} x="229" y="268">push — commits</text>
-        <text className={styles.dgSmall} x="229" y="286">on sync</text>
-        <line className={styles.dgEdgePrimary} x1="215" y1="356" x2="215" y2="404" markerEnd="url(#deck-arrow)" />
-        <text className={styles.dgSmall} x="229" y="376">pull — deletions</text>
-        <text className={styles.dgSmall} x="229" y="398">first · on sync</text>
-        {/* return pull: the cluster back into your store, up the left */}
-        <polyline className={styles.dgEdgePrimary} points="105,330 42,330 42,34 130,34" markerEnd="url(#deck-arrow)" />
-        <rect className={styles.dgBox} strokeDasharray="7 5" x="0" y="140" width="84" height="56" rx="12" />
-        <text className={styles.dgSmall} x="42" y="162" textAnchor="middle">judge</text>
-        <text className={styles.dgSmall} x="42" y="184" textAnchor="middle">(opt-in)</text>
-        <text className={styles.dgSmall} x="42" y="222" textAnchor="middle">pull</text>
-        <text className={styles.dgSmall} x="42" y="244" textAnchor="middle">on sync</text>
-        {/* nodes */}
-        <rect className={styles.dgBox} x="130" y="6" width="170" height="56" rx="18" />
-        <text className={styles.dgSmallBold} x="215" y="41" textAnchor="middle">your local store</text>
-        <rect className={styles.dgBox} x="130" y="92" width="170" height="74" rx="18" />
-        <text className={styles.dgSmallBold} x="215" y="114" textAnchor="middle">secret guard</text>
-        <text className={styles.dgSmall} x="215" y="136" textAnchor="middle">scans before</text>
-        <text className={styles.dgSmall} x="215" y="156" textAnchor="middle">anything leaves</text>
-        <rect className={styles.dgBox} x="130" y="196" width="170" height="52" rx="18" />
-        <text className={styles.dgSmallBold} x="215" y="229" textAnchor="middle">outbox</text>
-        <rect className={styles.dgBoxPrimaryFill} x="105" y="292" width="220" height="64" rx="20" />
-        <text className={styles.dgTextBold} x="215" y="318" textAnchor="middle">memory cluster</text>
-        <text className={styles.dgSmallBold} x="215" y="346" textAnchor="middle">one shared git repo</text>
-        <rect className={styles.dgBox} x="130" y="404" width="170" height="56" rx="18" />
-        <text className={styles.dgSmallBold} x="215" y="426" textAnchor="middle">friend&apos;s</text>
-        <text className={styles.dgSmallBold} x="215" y="448" textAnchor="middle">local store</text>
-      </svg>
-    );
-  }
-  return (
-    <svg
-      className={`${styles.diagram} ${styles.cycle}`}
-      viewBox="0 0 894 240"
-      role="img"
-      aria-label={SYNC_ARIA}>
-      <ArrowMarkers />
-      {/* local leg: save through the secret guard into the outbox */}
-      <line className={styles.dgEdge} x1="124" y1="78" x2="156" y2="78" markerEnd="url(#deck-arrow)" />
-      <text className={styles.dgSmall} x="140" y="26" textAnchor="middle">save</text>
-      <line className={styles.dgEdge} x1="306" y1="78" x2="334" y2="78" markerEnd="url(#deck-arrow)" />
-      {/* sync legs */}
-      <line className={styles.dgEdgePrimary} x1="424" y1="78" x2="488" y2="78" markerEnd="url(#deck-arrow)" />
-      <text className={styles.dgSmall} x="456" y="150" textAnchor="middle">push — commits</text>
-      <text className={styles.dgSmall} x="456" y="172" textAnchor="middle">on sync</text>
-      <line className={styles.dgEdgePrimary} x1="688" y1="78" x2="752" y2="78" markerEnd="url(#deck-arrow)" />
-      <text className={styles.dgSmall} x="720" y="150" textAnchor="middle">pull — deletions first</text>
-      <text className={styles.dgSmall} x="720" y="172" textAnchor="middle">on sync</text>
-      {/* return pull: the cluster back into your store, underneath */}
-      <polyline className={styles.dgEdgePrimary} points="588,120 588,204 74,204 74,128" markerEnd="url(#deck-arrow)" />
-      <text className={styles.dgSmall} x="170" y="176" textAnchor="middle">pull — import + re-embed</text>
-      <text className={styles.dgSmall} x="170" y="196" textAnchor="middle">on sync</text>
-      <rect className={styles.dgBox} strokeDasharray="8 6" x="290" y="182" width="150" height="44" rx="12" />
-      <text className={styles.dgSmall} x="365" y="211" textAnchor="middle">judge (opt-in)</text>
-      {/* nodes */}
-      <rect className={styles.dgBox} x="4" y="36" width="120" height="84" rx="18" />
-      <text className={styles.dgSmallBold} x="64" y="70" textAnchor="middle">your</text>
-      <text className={styles.dgSmallBold} x="64" y="94" textAnchor="middle">local store</text>
-      <rect className={styles.dgBox} x="156" y="36" width="150" height="84" rx="18" />
-      <text className={styles.dgSmallBold} x="231" y="62" textAnchor="middle">secret guard</text>
-      <text className={styles.dgSmall} x="231" y="86" textAnchor="middle">scans before</text>
-      <text className={styles.dgSmall} x="231" y="106" textAnchor="middle">anything leaves</text>
-      <rect className={styles.dgBox} x="334" y="36" width="90" height="84" rx="18" />
-      <text className={styles.dgSmallBold} x="379" y="85" textAnchor="middle">outbox</text>
-      <rect className={styles.dgBoxPrimaryFill} x="488" y="36" width="200" height="84" rx="20" />
-      <text className={styles.dgTextBold} x="588" y="68" textAnchor="middle">memory cluster</text>
-      <text className={styles.dgSmallBold} x="588" y="102" textAnchor="middle">one shared git repo</text>
-      <rect className={styles.dgBox} x="752" y="36" width="130" height="84" rx="18" />
-      <text className={styles.dgSmallBold} x="817" y="70" textAnchor="middle">friend&apos;s</text>
-      <text className={styles.dgSmallBold} x="817" y="94" textAnchor="middle">local store</text>
     </svg>
   );
 }
@@ -909,7 +837,7 @@ export default function MemCoreDeck() {
         </ul>
       </Slide>
 
-      <Slide id="sharing" index={6} kicker="Sharing" className={`${styles.slideDiagram} ${styles.slideSharing}`}>
+      <Slide id="sharing" index={6} kicker="Sharing" className={styles.slideDiagram}>
         <h2 className={styles.headline}>Share a memory space. With anyone.</h2>
         <p className={styles.body}>
           Friends, teammates, whole companies: clusters — groups of related
@@ -917,7 +845,11 @@ export default function MemCoreDeck() {
           delete order, no tombstones. Secrets stay home.
         </p>
         <SharingDiagram />
-        <SharingCycle />
+        <MermaidDiagram
+          wide={SHARING_CYCLE_LR}
+          narrow={SHARING_CYCLE_TB}
+          label="Saves land in the local store at once and pass the secret guard into the outbox; on sync — a separate, hand-run cycle — mem-core pushes commits to the memory cluster, one shared git repo, and pulls back the other way: deletions land first, imports re-embed locally, and the judge that flags imported duplicates is optional, off by default"
+        />
         <Source href={`${DESIGN_URL}#13-clusters--sharing-memories-over-git-stages-o--j`}>
           design.md &sect;13: clusters, the git-native sync
         </Source>
