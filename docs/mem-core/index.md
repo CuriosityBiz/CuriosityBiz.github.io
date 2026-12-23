@@ -26,7 +26,7 @@ you no longer know — as the frontier worth building.
 
 ## Design in brief
 
-Everything below is the measured design ([full design doc](https://github.com/CuriosityBiz/mem-core/blob/c427bc54dfca270a0b4a8b2d3aaadaf2a02550ad/docs/design.md)), not a wishlist:
+Everything below is the measured design ([full design doc](https://github.com/CuriosityBiz/mem-core/blob/dc070660ffd9908c0ff9d7877aea4ed6ab7695ac/docs/design.md)), not a wishlist:
 
 - **Verbatim first.** No LLM is involved when a memory is written. The write
   path — the *Storer* (the "loom") — chunks verbatim, assigns a topic, embeds,
@@ -110,9 +110,9 @@ stored vectors in the vec0 table with no LanceDB dependency, and the Lance
 store is opt-in ([vector store](/projects/mem-core/architecture/vector-store)).
 
 The implementation is a Python reference library (`src/mem_core/`: storer,
-recall, fusion, storage, wiring — no UI or transport dependencies) with a thin
-CLI (`mem-core ingest | recall | status | re-embed` — export/import
-are scaffolded, pending their core segment) used by hooks. The design is ports-and-adapters throughout, so a planned Rust port
+recall, fusion, storage, sync (clusters), wiring — no UI or transport
+dependencies) with a thin CLI (`mem-core ingest | recall | status | export |
+import | sync | re-embed`) used by hooks. The design is ports-and-adapters throughout, so a planned Rust port
 would be a mechanical translation of interfaces, not a redesign.
 
 ## The docs
@@ -140,6 +140,22 @@ Read in this order:
   dependency), the Lance store and LanceDB engines are opt-in, and a store
   switch never loses a vector. sqlite-vec + FTS5 remain the permanent default
   engines.
+- **Cluster sync has landed on `main`** (PR #19, merged as `dc07066`): a
+  *cluster* is a shared git repository — one Markdown file per memory — so
+  a group of related memories stays in step between machines. The repo tree
+  is **layout v2**: `cluster.json`, then `topic → category → sub-category →
+  memory`, where a memory may sit at the topic level or at any depth below
+  it and a level appears only when the memory carries it; the file name is
+  the memory id (`<64 hex>.md`). `strands/`, `occurrences/` and
+  `judgments/` sit beside the topics — strands and judgments travel with
+  the cluster.
+  `mem-core sync <cluster>` runs one cycle — pull, judge (off by default),
+  push — with counts-only reports and no LLM in the path; vectors never
+  travel in the repo, so every member embeds the memories it pulls with its
+  own model. Deletion is final, without tombstones: a deleted memory file
+  IS the delete order — the file name names the memory — so a memory absent
+  from the cluster after a pull is forgotten on every member, and git
+  history is the record of what was deleted and when.
 - The MCP server lives in its own repo: **[loci](/projects/loci)**.
 - **Planned:** a repository split into `memory-core` (the library) and
   `memory-connectors` (protocol adapters); a Tauri desktop app with a

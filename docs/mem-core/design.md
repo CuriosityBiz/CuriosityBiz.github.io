@@ -7,7 +7,7 @@ title: Design
 
 The design story of mem-core, as measured — not as wished. The full design
 document lives in the repo
-([docs/design.md](https://github.com/CuriosityBiz/mem-core/blob/c427bc54dfca270a0b4a8b2d3aaadaf2a02550ad/docs/design.md));
+([docs/design.md](https://github.com/CuriosityBiz/mem-core/blob/dc070660ffd9908c0ff9d7877aea4ed6ab7695ac/docs/design.md));
 this page retells the parts that shape the product.
 
 ## Purpose
@@ -115,6 +115,28 @@ migrations (002, 005) are atomic: foreign keys off, `BEGIN IMMEDIATE`,
 create/copy/swap/commit, foreign keys back on — a crash leaves the old
 table intact. Old migrations stay untouched as history; fresh installs run
 the full chain.
+
+## Sharing: clusters over git
+
+Cross-machine sharing runs through a **cluster** — one shared git repository
+per group (team, project, family) with one Markdown file per memory, merged
+in PR #19 (merge `dc07066`). The repo tree is **layout v2**:
+`topic → category → sub-category → memory`, where a memory may sit at the
+topic level or at any depth below it, a level appears only when the memory
+carries it, and the file name is the memory id (`<64 hex>.md`) — beside
+`strands/`, `occurrences/` and `judgments/`, so strands and judgments travel
+with the cluster.
+
+`mem-core sync <cluster>` runs one cycle — pull, judge (off by default),
+push — and reports counts, never content. No LLM is in the path and no
+vectors travel in the repo: every member embeds the memories it pulls with
+its own model, once, in one batch.
+
+**Deletion is final, without tombstones** (design.md §13.7). A deleted
+memory file IS the delete order — the file name names the memory — so a
+memory absent from the cluster after a pull is forgotten on every member
+(strands and occurrences go with it), and git history is the record of what
+was deleted and when.
 
 ## Eval-gated decisions
 
