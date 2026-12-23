@@ -112,23 +112,6 @@
   padding: 0.25em 0.8em;
 }
 
-/* Slide 7 carries two diagrams: the ring tightens a little so the new
-   sync-cycle strip fits a laptop viewport, and the strip keeps its own
-   width so its smallest labels never render below 16px. */
-.slideSharing .diagram {
-  max-width: 640px;
-}
-
-.slideSharing .cycle {
-  max-width: 860px;
-  margin-top: 0.8em;
-}
-
-/* the folded strip keeps the phone ring's near-1:1 scale */
-.slideSharing .cyclePhone {
-  max-width: 440px;
-}
-
 @media (max-width: 1200px) {
   .dotLabel {
     display: none;
@@ -973,14 +956,6 @@
    graphs keep the largest scale their viewBox allows. */
 @media (max-width: 700px) {
   .slide .mermaid {
-    width: auto;
-    margin-left: -32px;
-    margin-right: -16px;
-  }
-
-  /* same trick as the mermaid graphs: the folded sync strip bleeds into
-     the phone slide padding so its 20px labels render >= 16px at 390px */
-  .slideSharing .cyclePhone {
     width: auto;
     margin-left: -32px;
     margin-right: -16px;
