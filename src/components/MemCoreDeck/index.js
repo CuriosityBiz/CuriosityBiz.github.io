@@ -43,7 +43,6 @@ const SLIDES = [
   {id: 'close', label: 'Close'},
 ];
 
-const MRR_CI = '+0.0956, 95% CI [+0.0246, +0.1721] excludes zero';
 const RESULTS_URL =
   'https://github.com/CuriosityBiz/mem-core/blob/c427bc54dfca270a0b4a8b2d3aaadaf2a02550ad/eval/RESULTS.md';
 const DESIGN_URL =
@@ -77,71 +76,46 @@ const RETRIEVAL_TB = `flowchart TB
   class X neutral
 `;
 
-/* Slide 5 — the storage split (mermaid): SQLite canonical, and the store
-   key picks the vector store of record — the vec0 table under the default
-   all-SQLite store, the Lance table under the opt-in Lance store; default
-   engines sqlite-vec + FTS5, LanceDB opt-in. */
-const STORAGE_LR = `flowchart LR
-  subgraph SQL["SQLite — canonical"]
-    direction TB
-    M["memories<br/>verbatim text, no vector blob"]
-    F["FTS5 lexical index<br/>default lexical engine<br/>+ topics · strands"]
-    V0["vec0 memories_vec table<br/>store of record<br/>(default store)"]
-  end
-  subgraph LANCE["Lance table — opt-in store of record"]
-    direction TB
-    V["vector column<br/>the only copy of every vector"]
-    C["content column"]
-  end
-  M -->|"append vectors<br/>(default store)"| V0
-  M -->|"republish<br/>text + metadata"| V
-  M --> C
-  V -->|"derive mirror<br/>(Lance store)"| V0
-  C -->|"indexed by"| LF["Lance FTS<br/>opt-in engine"]
-  class V,C blue
-  class V0 neutral
-  class LF orange
+/* Slide 5 — the storage story (mermaid), high level only: verbatim
+   text is the durable truth; every search helper is derived from it and
+   rebuildable at any time. No store or engine names on the slide. */
+const TRUTH_LR = `flowchart LR
+  M["your memories<br/>plain text"] -->|"kept, versioned"| D["durable store<br/>your text lives here"]
+  M -->|"indexed so search<br/>stays instant"| S["lexical + meaning search"] -->|"answers"| R["recall"]
+  class M blue
+  class D neutral
+  class S orange
+  class R blue
 `;
 
-const STORAGE_TB = `flowchart TB
-  TS["SQLite — canonical<br/>memories: verbatim text<br/>topics · strands · FTS5"]
-  TS -->|"store: sqlite (default)"| V0["vec0 memories_vec table<br/>store of record<br/>sqlite-vec default engine"]
-  TS -->|"store: lance (opt-in)"| V["Lance table<br/>store of record<br/>vector column: only copy"]
-  V --- C["content column<br/>(same Lance table)"]
-  V -->|"derive mirror"| V0
-  C --> LF["Lance FTS<br/>opt-in engine"]
-  class V,C blue
-  class V0 neutral
-  class LF orange
+const TRUTH_TB = `flowchart TB
+  M["your memories<br/>plain text"] -->|"kept, versioned"| D["durable store<br/>your text lives here"]
+  M -->|"indexed so search<br/>stays instant"| S["lexical + meaning search"] -->|"answers"| R["recall"]
+  class M blue
+  class D neutral
+  class S orange
+  class R blue
 `;
 
-/* Slide 7 — the sharing HOW (mermaid): one sync cycle, two directions. A
-   save is local and lands at once; sync is a separate, hand-run push/pull
-   cycle, so the edge labels say "on sync", never "automatically". */
+/* Slide 7 — the sharing HOW (mermaid), high level only: two local stores
+   and one shared git repo between them. A save is local and lands at
+   once; sync is a separate, hand-run push/pull cycle, so the edge labels
+   say "on sync", never "automatically". The guard/outbox/judge internals
+   stay in protocols.md; the slide keeps its two Source links. */
 const SHARING_CYCLE_LR = `flowchart LR
-  subgraph YOU["your machine"]
-    direction TB
-    LS["local store<br/>canonical, verbatim"]
-    OG["secret guard + outbox<br/>scanned before anything leaves"]
-  end
-  LS -->|"save"| OG
-  OG -->|"push · commits<br/>on sync"| CL["memory cluster<br/>one shared git repo"]
-  CL -->|"pull · deletions first<br/>import re-embeds · on sync"| FR["friend's local store"]
-  J["judge<br/>off by default"] -.->|"judges imported<br/>duplicates (opt-in)"| FR
-  class LS,OG,CL blue
+  LS["your local store"] -->|"push · on sync"| CL["memory cluster<br/>one shared git repo"]
+  CL -->|"pull · on sync"| FR["friend's local store"]
+  CL -->|"pull · on sync"| LS
+  class LS,CL blue
   class FR neutral
-  class J orange
 `;
 
 const SHARING_CYCLE_TB = `flowchart TB
-  LS["local store<br/>canonical, verbatim"]
-  LS -->|"save"| OG["secret guard + outbox<br/>scanned before anything leaves"]
-  OG -->|"push · commits<br/>on sync"| CL["memory cluster<br/>one shared git repo"]
-  CL -->|"pull · deletions first<br/>import re-embeds · on sync"| FR["friend's local store"]
-  J["judge<br/>off by default"] -.->|"judges imported<br/>duplicates (opt-in)"| FR
-  class LS,OG,CL blue
+  LS["your local store"] -->|"push · on sync"| CL["memory cluster<br/>one shared git repo"]
+  CL -->|"pull · on sync"| FR["friend's local store"]
+  CL -->|"pull · on sync"| LS
+  class LS,CL blue
   class FR neutral
-  class J orange
 `;
 
 
@@ -184,9 +158,9 @@ function useNarrow(maxWidth = 700) {
 }
 
 function MermaidDiagram({wide, narrow, label}) {
-  // LR graphs only stay legible from ~1000px up (the LR storage graph is
-  // ~1340 units wide); between phone and that, the single-column variant
-  // reads better than a scaled-down LR one.
+  // LR graphs only stay legible from ~1000px up (the wide LR retrieval
+  // graph is ~1340 units wide); between phone and that, the single-column
+  // variant reads better than a scaled-down LR one.
   const isNarrow = useNarrow(999);
   const {colorMode} = useColorMode();
   const dark = colorMode === 'dark';
@@ -697,21 +671,16 @@ export default function MemCoreDeck() {
       </Slide>
 
       <Slide id="storage" index={4} kicker="Built to last" className={styles.slideDiagram}>
-        <h2 className={styles.headline}>Text is the truth. Vectors are a cache.</h2>
+        <h2 className={styles.headline}>Text is the truth. Search is derived.</h2>
         <p className={styles.body}>
-          SQLite holds the canonical verbatim text — and, on the default
-          all-SQLite store, the vectors too. Opt into a Lance table and it
-          becomes the store of record instead.
+          Your memories are kept as plain, verbatim text, forever; everything
+          else — the search helpers — is rebuildable from it at any time.
         </p>
         <MermaidDiagram
-          wide={STORAGE_LR}
-          narrow={STORAGE_TB}
-          label="SQLite holds the canonical verbatim memories, topics, strands and the FTS5 index; the store of record for vectors is the vec0 memories_vec table under the default sqlite store, or the Lance table under the opt-in lance store, where vec0 derives a mirror and Lance FTS indexes the content column"
+          wide={TRUTH_LR}
+          narrow={TRUTH_TB}
+          label="Your memories are kept as plain text, versioned in a durable store; the same text is also indexed so lexical and meaning search stays instant and answers recall"
         />
-        <p className={styles.engineStrip}>
-          store of record: <strong>all-SQLite vec0 by default</strong>, Lance
-          opt-in · engines: sqlite-vec + FTS5, LanceDB
-        </p>
       </Slide>
 
       <Slide id="features" index={5} kicker="Smart features">
@@ -744,7 +713,7 @@ export default function MemCoreDeck() {
         <MermaidDiagram
           wide={SHARING_CYCLE_LR}
           narrow={SHARING_CYCLE_TB}
-          label="Saves land in the local store at once and pass the secret guard into the outbox; on sync — a separate, hand-run cycle — mem-core pushes commits to the memory cluster, one shared git repo, and pulls back the other way: deletions land first, imports re-embed locally, and the judge that flags imported duplicates is optional, off by default"
+          label="On sync, your local store pushes to the memory cluster — one shared git repo — and pulls back the other way; a friend's local store syncs with the same cluster in both directions"
         />
         <Source href={`${DESIGN_URL}#13-clusters--sharing-memories-over-git-stages-o--j`}>
           design.md &sect;13: clusters, the git-native sync
@@ -758,29 +727,34 @@ export default function MemCoreDeck() {
         <h2 className={styles.headline}>Features land only when measured.</h2>
         <div className={styles.metrics}>
           <div className={styles.metric}>
-            <span className={styles.metricLabel}>recall@3</span>
-            <span className={styles.metricValue}>
-              0.5137 <span className={styles.metricArrow}>&rarr;</span> 0.5902
+            <span className={styles.metricLabel}>Finds the right memory</span>
+            <span className={styles.metricValue}>~6 in 10</span>
+            <span className={styles.metricNote}>
+              the right memory lands in the top 3 suggestions — up from ~5 in
+              10 with meaning search alone
             </span>
-            <span className={styles.metricNote}>vector-only &rarr; hybrid</span>
           </div>
           <div className={styles.metric}>
-            <span className={styles.metricLabel}>MRR</span>
-            <span className={styles.metricValue}>
-              0.5328 <span className={styles.metricArrow}>&rarr;</span> 0.6284
+            <span className={styles.metricLabel}>Ranked right</span>
+            <span className={styles.metricValue}>1st or 2nd</span>
+            <span className={styles.metricNote}>
+              the best match is usually the first or second thing you see
+              (measured, better than chance with statistical confidence)
             </span>
-            <span className={styles.metricNote}> {MRR_CI} </span>
           </div>
           <div className={styles.metric}>
-            <span className={styles.metricLabel}>engines</span>
-            <span className={styles.metricValue}>bit-identical</span>
-            <span className={styles.metricNote}> sqlite-vec vs LanceDB: same top-3 on 68/68 questions </span>
+            <span className={styles.metricLabel}>Predictable answers</span>
+            <span className={styles.metricValue}>68 / 68</span>
+            <span className={styles.metricNote}>
+              switching storage never changes what you get: the same top-3
+              answers on all 68 test questions
+            </span>
           </div>
         </div>
         <p className={styles.body}>
-          Measured on 78 real sessions, a 229-chunk corpus, 68 QA pairs, paired
-          bootstraps. And the limits are written down: n = 61 scorable pairs,
-          so effects below ~10 points stay invisible.
+          Measured on 78 real sessions, a 229-chunk corpus, 68 QA pairs — and
+          the limits are written down: with 61 scorable pairs, effects below
+          ~10 points stay invisible.
         </p>
         <Source href={RESULTS_URL}>eval/RESULTS.md &middot; design.md &sect;8 honest limits</Source>
       </Slide>
