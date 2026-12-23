@@ -44,6 +44,19 @@ by `(db_path, dim)`, so a long-lived MCP server process doesn't rebuild
 indexes on every call. Cached objects are never closed after use —
 `close()` on them is a no-op so they stay reusable across calls.
 
+## The extension in the layers
+
+The pi memory extension
+([`extensions/orca-loci-memory`](https://github.com/CuriosityBiz/loci/blob/982a976bd8a19636bb25eb20a72d19aa9eec55e1/extensions/orca-loci-memory),
+merged in PR #3) adds no logic inside the tools — it is a client of the same
+thin server. A background hook recalls the session's nearest memories for
+the briefing (`loci_recall`); an extractor model pulls durable learnings
+from the settled transcript; a secret gate screens every candidate; and a
+private stdio connection flushes the queue through `loci_save` — with a
+shutdown flush so nothing queued is lost. The split holds: the extension
+decides what and when, the server stays argument handling plus calls into
+`mem_core`.
+
 ## The name
 
 *Method of loci*: the classical mnemonic technique of walking through
