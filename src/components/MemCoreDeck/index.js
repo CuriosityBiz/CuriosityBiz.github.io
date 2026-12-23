@@ -25,7 +25,8 @@ import styles from './styles.module.css';
  * browser default.
  *
  * Every claim here is sourced from the mem-core repo (README.md,
- * docs/design.md, eval/RESULTS.md at commit c427bc5) and the loci repo.
+ * docs/design.md, eval/RESULTS.md at commit c427bc5 — the sharing slide
+ * follows the landed cluster sync at dc07066, PR #19) and the loci repo.
  * Source lines are printed on the slides that carry numbers.
  */
 
@@ -46,7 +47,7 @@ const MRR_CI = '+0.0956, 95% CI [+0.0246, +0.1721] excludes zero';
 const RESULTS_URL =
   'https://github.com/CuriosityBiz/mem-core/blob/c427bc54dfca270a0b4a8b2d3aaadaf2a02550ad/eval/RESULTS.md';
 const DESIGN_URL =
-  'https://github.com/CuriosityBiz/mem-core/blob/c427bc54dfca270a0b4a8b2d3aaadaf2a02550ad/docs/design.md';
+  'https://github.com/CuriosityBiz/mem-core/blob/dc070660ffd9908c0ff9d7877aea4ed6ab7695ac/docs/design.md';
 const REPO_URL = 'https://github.com/CuriosityBiz/mem-core';
 
 function ArrowMarkers() {
@@ -267,9 +268,10 @@ function MemoryClusters() {
   );
 }
 
-/* Slide 7 — sharing: members ↔ shared memory space over any git remote.
-   Wide: a ring around the centre. Phone: a two-by-two of members around a
-   taller centre so the labels stay >= 16px at 390px. */
+/* Slide 7 — sharing: members sync both ways with a memory cluster —
+   one shared git repo per group. Wide: a ring around the centre. Phone: a
+   two-by-two of members around a taller centre so the labels stay >= 16px
+   at 390px. */
 function SharingDiagram() {
   const isNarrow = useNarrow();
   const members = isNarrow
@@ -308,12 +310,12 @@ function SharingDiagram() {
       className={`${styles.diagram} ${isNarrow ? styles.diagramPhone : ''}`}
       viewBox={isNarrow ? '0 0 400 420' : '0 30 900 340'}
       role="img"
-      aria-label="You, a teammate, a friend and a whole company each keep a full local store and sync it both ways with a shared memory space over any git remote">
+      aria-label="You, a teammate, a friend and a whole company each keep a full local store and sync it both ways with a memory cluster — one shared git repo">
       <ArrowMarkers />
       <rect className={styles.dgBoxPrimaryFill} x={centre.x} y={centre.y} width={centre.w} height={centre.h} rx="20" />
       <text className={styles.dgTextBold} x={centre.x + centre.w / 2} y={centre.y + 50} textAnchor="middle">
-        <tspan x={centre.x + centre.w / 2} dy="0">shared memory space</tspan>
-        <tspan x={centre.x + centre.w / 2} dy="34" className={styles.dgSmallBold}>any git remote</tspan>
+        <tspan x={centre.x + centre.w / 2} dy="0">memory cluster</tspan>
+        <tspan x={centre.x + centre.w / 2} dy="34" className={styles.dgSmallBold}>one shared git repo</tspan>
       </text>
       {members.map((m) => (
         <g key={m.label}>
@@ -809,16 +811,17 @@ export default function MemCoreDeck() {
       <Slide id="sharing" index={6} kicker="Sharing" className={styles.slideDiagram}>
         <h2 className={styles.headline}>Share a memory space. With anyone.</h2>
         <p className={styles.body}>
-          Friends, teammates, whole companies: one shared memory space over any
-          git remote.
+          Friends, teammates, whole companies: clusters — groups of related
+          memories — sync over git. Deletion is final: a deleted file is the
+          delete order, no tombstones. Secrets stay home.
         </p>
         <SharingDiagram />
-        <Source href={`${DESIGN_URL}#13-palaces--sharing-memories-over-git-stages-o--j`}>
-          design.md &sect;13: palaces, the git-native sync (landing in stages)
+        <Source href={`${DESIGN_URL}#13-clusters--sharing-memories-over-git-stages-o--j`}>
+          design.md &sect;13: clusters, the git-native sync
         </Source>
         <ul className={`${styles.pills} ${styles.pillsCompact}`}>
           <li>Changes propagate</li>
-          <li>Deletes propagate</li>
+          <li>Deletes are final</li>
           <li>Secrets stay home</li>
         </ul>
       </Slide>

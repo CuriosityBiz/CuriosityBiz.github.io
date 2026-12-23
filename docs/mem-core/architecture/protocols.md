@@ -89,6 +89,39 @@ that: union fills ids missing from Lance, never overwrite Lance vectors, a
 dim-mismatched switch refuses with a typed error, and a
 vec0→Lance→vec0 round trip keeps every vector.
 
+## Sharing — the `Exchange` port
+
+The `Exchange` port is how memories leave one store and land in another —
+never as a live database file. It is the export / import_ / sync trio of
+[`design.md §12`](https://github.com/CuriosityBiz/mem-core/blob/dc070660ffd9908c0ff9d7877aea4ed6ab7695ac/docs/design.md),
+implemented in
+[`src/mem_core/exchange.py`](https://github.com/CuriosityBiz/mem-core/blob/dc070660ffd9908c0ff9d7877aea4ed6ab7695ac/src/mem_core/exchange.py)
+(`dc07066` = `main` tip, the squash commit of merged
+[PR #19](https://github.com/CuriosityBiz/mem-core/pull/19)), with adapters
+for file (the reference), git, and S3:
+
+- **`export`** writes the canonical `mem-core-export/1` NDJSON envelope:
+  one JSON header line, then sorted records — one per memory, carrying its
+  `key` (the sha256 of its content), topic, category/sub-category, provenance
+  and project — plus topic, strand and occurrence records. **Vectors never
+  travel**: `with_vectors=True` is refused with a typed `ExchangeError`; the
+  header instead carries the embedding model/dim/window, and a fresh install
+  re-embeds from the intact content.
+- **`import_`** is a merge by content-derived idempotency key — every record's
+  `key` is verified against `sha256(content)` (exchange data is untrusted
+  input), duplicates land through `ON CONFLICT DO NOTHING`, so re-importing a
+  file cannot duplicate a memory. A model/dim mismatch raises
+  `ExchangeModelMismatchError`, which routes into the existing re-embed
+  machinery.
+- **`sync`** is push/pull with a remote — and the sharing half has landed as
+  **cluster sync over git** (PR #19, `design.md §13`): one git repo per
+  cluster of related memories, layout v2 paths
+  (`<topic>[/<category>[/<sub-category>]]/<memory_id>.md`), deletion without
+  tombstones — a deleted memory file **is** the delete order, and git history
+  is the undo. Strands and judgments travel alongside; no LLM runs anywhere
+  in the path (the judge is opt-in, off by default), and the export guard
+  holds anything that looks like a secret from the push.
+
 ## The port seams in one picture
 
 ```mermaid
