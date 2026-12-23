@@ -9,12 +9,3 @@ description: mem-core in ten slides — the problem, the solution, and the numbe
 import MemCoreDeck from '@site/src/components/MemCoreDeck';
 
 <MemCoreDeck />
-
-## Sharing
-
-Clusters — groups of related memories — sync over git: each `mem-core sync`
-cycle pulls, runs the opt-in judge, and pushes. Deletion is final: a deleted
-`<memory_id>.md` in the cluster is the delete order, and there are no
-tombstones. Secrets stay home — the export guard scans content before it
-leaves. Details: [Sharing — the `Exchange` port](/projects/mem-core/architecture/protocols#sharing--the-exchange-port)
-in the protocols, and [design §13](/projects/mem-core/design#sharing-clusters-over-git).

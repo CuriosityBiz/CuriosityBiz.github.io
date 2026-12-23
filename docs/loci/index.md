@@ -37,7 +37,6 @@ parameters:
 | `loci_save` | Ingest a single piece of content (verbatim, through the Storer), with optional `topic`, `category` and `subcategory`. |
 | `loci_fetch` | Retrieve full content by memory id. |
 
-Landed 2026-12-23 (loci PR #4 `b5bd781`, mem-core PR #26 `8bfe6f6`):
 `loci_save` accepts optional `topic`, `category` and `subcategory`. The agent
 saving a memory names a topic — and a category when useful — at save time;
 the taxonomy stub in mem-core never calls a model, and provenance derivation

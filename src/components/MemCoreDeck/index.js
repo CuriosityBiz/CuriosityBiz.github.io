@@ -819,6 +819,9 @@ export default function MemCoreDeck() {
         <Source href={`${DESIGN_URL}#13-clusters--sharing-memories-over-git-stages-o--j`}>
           design.md &sect;13: clusters, the git-native sync
         </Source>
+        <Source href="/projects/mem-core/architecture/protocols#sharing--the-exchange-port">
+          protocols.md: Sharing &mdash; the Exchange port
+        </Source>
         <ul className={`${styles.pills} ${styles.pillsCompact}`}>
           <li>Changes propagate</li>
           <li>Deletes are final</li>
